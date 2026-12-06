@@ -21,4 +21,5 @@
     <color name="widget_track">#304A42</color>
     <color name="widget_divider">#344047</color>
     <color name="widget_watermark">#12FFFFFF</color>
+    <color name="widget_gold_aura">#FFB329</color>
 </resources>
