@@ -15,10 +15,12 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 internal object WidgetParticleProgress {
-    // Reserve the same smoke space at every quota, so reaching 100% never moves text.
+    // Reserve the same glow space at every quota, so reaching 100% never moves text.
     private data class Metrics(val height: Int, val top: Int, val bar: Int)
 
     private fun metrics(size: WidgetSize, singleWeekly: Boolean): Metrics {
@@ -43,17 +45,21 @@ internal object WidgetParticleProgress {
     }
 
     fun trackBounds(height: Int, style: WidgetStyle, size: WidgetSize, singleWeekly: Boolean,
-        width: Int = 1000): RectF {
+        width: Int = 1000, full: Boolean = false): RectF {
         val metrics = metrics(size, singleWeekly)
-        return RectF(0f, metrics.top * height.toFloat() / metrics.height, width.toFloat(),
+        val track = RectF(0f, metrics.top * height.toFloat() / metrics.height, width.toFloat(),
             (metrics.top + metrics.bar) * height.toFloat() / metrics.height)
+        // Reserve horizontal bleed only for the full bar. Without this inset
+        // the bitmap crops the bloom right at each gold cap.
+        if (full) track.inset(minOf(track.height() * 0.76f, width * 0.10f), 0f)
+        return track
     }
 
     private fun fillPath(track: RectF, value: Double?): Path {
         val end = (track.width() * (value ?: 0.0).coerceIn(0.0, 100.0) / 100.0).toFloat()
         val radius = track.height() / 2f
         return Path().apply {
-            if (end > 0f) addRoundRect(RectF(0f, track.top, end, track.bottom),
+            if (end > 0f) addRoundRect(RectF(track.left, track.top, track.left + end, track.bottom),
                 minOf(radius, end / 2f), radius, Path.Direction.CW)
         }
     }
@@ -79,13 +85,14 @@ internal object WidgetParticleProgress {
     fun render(context: Context, value: Double?, color: Int, style: WidgetStyle, size: WidgetSize,
         singleWeekly: Boolean, widthDp: Float = 360f): Bitmap {
         val bitmap = bitmap(widthDp, size, singleWeekly)
-        val track = trackBounds(bitmap.height, style, size, singleWeekly, bitmap.width)
+        val track = trackBounds(bitmap.height, style, size, singleWeekly, bitmap.width, full = value == 100.0)
+        if (value == 100.0) drawGoldAura(context, bitmap, track)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = context.getColor(if (style == WidgetStyle.GLASS) R.color.widget_glass_track else R.color.widget_track)
         }
         val filled = fillPath(track, value)
-        if (value != null && value > 0.0) drawHalo(context, canvas, track, filled, value, color)
+        if (value != null && value > 0.0 && value != 100.0) drawHalo(context, canvas, track, filled, value, color)
         canvas.drawRoundRect(track, track.height() / 2f, track.height() / 2f, paint)
         if (value == null || value <= 0.0) return bitmap
         val end = (track.width() * value.coerceAtMost(100.0) / 100.0).toFloat()
@@ -96,8 +103,8 @@ internal object WidgetParticleProgress {
         // unrelated horizontal yellow patches. The ends share the same material.
         val colors = when {
             value == 100.0 -> intArrayOf(context.getColor(R.color.widget_gold_silk),
-                ColorUtils.blendARGB(fill, Color.WHITE, 0.38f), fill,
-                ColorUtils.blendARGB(fill, Color.WHITE, 0.20f), context.getColor(R.color.widget_gold_shadow))
+                ColorUtils.blendARGB(fill, context.getColor(R.color.widget_gold_silk), 0.45f), fill,
+                ColorUtils.blendARGB(fill, context.getColor(R.color.widget_gold_silk), 0.22f), context.getColor(R.color.widget_gold_shadow))
             value > 40.0 -> intArrayOf(context.getColor(R.color.widget_progress_green_top),
                 ColorUtils.blendARGB(fill, Color.WHITE, 0.12f), fill, fill,
                 context.getColor(R.color.widget_progress_green_bottom))
@@ -130,22 +137,39 @@ internal object WidgetParticleProgress {
         }
         if (value == 100.0) drawGoldRim(context, canvas, track, filled)
         canvas.restore()
-        if (value == 100.0) {
-            canvas.save()
-            canvas.scale(bitmap.width / 1000f, 1f)
-            drawGoldWisps(context, canvas, track, bitmap.height.toFloat())
-            canvas.restore()
-        }
         return bitmap
     }
 
+    private fun drawGoldAura(context: Context, bitmap: Bitmap, track: RectF) {
+        // Sample the distance to the actual rounded capsule. The outer tail
+        // fills the reserved space, then reaches zero before adjacent text.
+        val tint = context.getColor(R.color.widget_gold_aura) and 0x00ffffff
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        val radius = minOf(track.width(), track.height()) / 2f
+        val axisStart = track.left + radius
+        val axisEnd = track.right - radius
+        for (y in 0 until bitmap.height) {
+            val dy = abs(y + 0.5f - track.centerY())
+            val yReach = if (y < track.centerY()) track.top else bitmap.height - track.bottom
+            for (x in 0 until bitmap.width) {
+                val px = x + 0.5f
+                val dx = abs(px - px.coerceIn(axisStart, maxOf(axisStart, axisEnd)))
+                val distance = if (dx == 0f) dy else sqrt(dx * dx + dy * dy)
+                val xWeight = if (distance > 0f) dx / distance else 0f
+                val reach = (yReach + (track.left - yReach) * xWeight - 0.5f).coerceAtLeast(0.5f)
+                val t = ((distance - radius) / reach).coerceIn(0f, 1f)
+                val falloff = 1f - t * t
+                val alpha = (190f * falloff * falloff).roundToInt()
+                if (alpha > 0) pixels[y * bitmap.width + x] = (alpha shl 24) or tint
+            }
+        }
+        bitmap.setPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+    }
+
     private fun drawHalo(context: Context, canvas: Canvas, track: RectF, filled: Path, value: Double, color: Int) {
-        val gold = value == 100.0
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = ColorUtils.setAlphaComponent(
-                if (gold) context.getColor(R.color.widget_gold_glow) else fillColor(context, value, color),
-                if (gold) 155 else 52)
-            maskFilter = BlurMaskFilter(track.height() * (if (gold) 0.30f else 0.24f), BlurMaskFilter.Blur.NORMAL)
+            this.color = ColorUtils.setAlphaComponent(fillColor(context, value, color), 52)
+            maskFilter = BlurMaskFilter(track.height() * 0.24f, BlurMaskFilter.Blur.NORMAL)
         }
         canvas.drawPath(filled, paint)
     }
@@ -161,44 +185,6 @@ internal object WidgetParticleProgress {
                 floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         }
         canvas.drawPath(filled, paint)
-    }
-
-    private fun drawGoldWisps(context: Context, canvas: Canvas, track: RectF, height: Float) {
-        // Long, shallow silk curves remain visible even when the launcher pauses animation.
-        val top = track.top
-        val bottom = track.bottom
-        val paths = listOf(
-            Path().apply {
-                moveTo(12f, top + 2f)
-                cubicTo(160f, top * 0.5f, 240f, top + top * 0.45f, 380f, top - top * 0.25f)
-                cubicTo(530f, 5f, 600f, top * 0.5f, 730f, top + 1f)
-                cubicTo(850f, top + top * 0.4f, 910f, 5f, 988f, top - 1f)
-            },
-            Path().apply {
-                moveTo(12f, bottom - 1f)
-                cubicTo(160f, bottom + 2f, 210f, height - 5f, 350f, bottom + 1f)
-                cubicTo(490f, bottom - 3f, 590f, height - 5f, 720f, bottom + 1f)
-                cubicTo(850f, bottom - 3f, 920f, bottom + 3f, 988f, bottom - 1f)
-            }
-        )
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeCap = Paint.Cap.ROUND
-            shader = LinearGradient(0f, 0f, 1000f, 0f,
-                intArrayOf(Color.TRANSPARENT,
-                    ColorUtils.setAlphaComponent(context.getColor(R.color.widget_gold_silk), 110),
-                    ColorUtils.setAlphaComponent(context.getColor(R.color.widget_gold_glow), 150),
-                    ColorUtils.setAlphaComponent(context.getColor(R.color.widget_gold_silk), 110),
-                    Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
-        }
-        for (path in paths) {
-            paint.strokeWidth = 2.4f
-            paint.maskFilter = BlurMaskFilter(1.5f, BlurMaskFilter.Blur.NORMAL)
-            canvas.drawPath(path, paint)
-            paint.maskFilter = null
-            paint.strokeWidth = 0.9f
-            canvas.drawPath(path, paint)
-        }
     }
 
     private fun mask(context: Context, value: Double?, style: WidgetStyle, size: WidgetSize,

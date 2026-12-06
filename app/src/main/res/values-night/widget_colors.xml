@@ -11,14 +11,15 @@
     <color name="widget_progress_green_top">#98F3D0</color>
     <color name="widget_progress_green_bottom">#27BC89</color>
     <color name="widget_quota_full">#FFF1D6</color>
-    <color name="widget_progress_gold">#F5BB47</color>
-    <color name="widget_gold_silk">#FFF0BD</color>
+    <color name="widget_progress_gold">#F6B31D</color>
+    <color name="widget_gold_silk">#FFE78C</color>
     <color name="widget_gold_glow">#F7C65C</color>
-    <color name="widget_gold_shadow">#DB982D</color>
+    <color name="widget_gold_shadow">#C17B15</color>
     <color name="widget_preview_gold_glow_outer">#0FF7C65C</color>
     <color name="widget_preview_gold_glow_inner">#1FF7C65C</color>
     <color name="widget_preview_green_glow">#1445DFA7</color>
     <color name="widget_track">#304A42</color>
     <color name="widget_divider">#344047</color>
     <color name="widget_watermark">#12FFFFFF</color>
+    <color name="widget_gold_aura">#FFB329</color>
 </resources>
