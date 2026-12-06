@@ -104,6 +104,14 @@ class UsageRepository(
                 ?: "查询失败，请检查网络或重新导入凭据").save()
             return
         }
+        val account = accountHash(credentials)
+        val cachedAccount = prefs.getString("display_account", null)
+        if (resetPending && prefs.getString("reset_account", null) != account) {
+            prefs.edit().putString("error", "请切回发起重置的工作区，确认上次重置结果").save()
+            return
+        }
+        if (cachedAccount != null && cachedAccount != account) clear()
+        prefs.edit().putString("display_account", account).save()
         val before = displayUsage()
         try {
             val current = UsageParser.parse(request("usage", credentials))
@@ -143,6 +151,11 @@ class UsageRepository(
     private fun accountHash(credentials: Credentials): String =
         MessageDigest.getInstance("SHA-256").digest(credentials.accountId.toByteArray())
             .joinToString("") { "%02x".format(it) }
+
+    internal fun checkRootSelection(credentials: Credentials) {
+        if (resetPending && prefs.getString("reset_account", null) != accountHash(credentials))
+            throw UserError("请先切回原工作区，确认上次重置结果后再切换")
+    }
 
     private fun completeReset(result: ResetResult, requestId: String, before: Usage?, clearCredits: Boolean = false) {
         val editor = prefs.edit().remove("reset_request_id").remove("reset_account")
@@ -196,6 +209,10 @@ class UsageRepository(
         val previousId = prefs.getString("reset_request_id", null)
         if (previousId != null && prefs.getString("reset_account", null) != account)
             throw UserError("当前账号与待确认的重置请求不同，请切回原账号重试，或重新配置凭据")
+        val displayedAccount = prefs.getString("display_account", null)
+        if ((displayedAccount != null && displayedAccount != account) ||
+            (displayedAccount == null && previousId == null && CredentialStore(context).mode == "root"))
+            throw UserError("工作区已变化，请刷新并确认工作区后再使用重置点")
         val previousCredit = prefs.getString("reset_credit_id", null)
         if (previousId != null && creditId != null && creditId != previousCredit)
             throw UserError("请先确认上次重置请求的结果，再使用其他重置点")

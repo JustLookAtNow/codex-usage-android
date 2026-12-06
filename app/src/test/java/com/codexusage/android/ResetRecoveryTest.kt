@@ -83,6 +83,34 @@ class ResetRecoveryTest {
         assertTrue(repository().resetMessage!!.contains("连接超时"))
     }
 
+    @Test fun changingAccountsRejectsStaleResetAndNeverDisplaysThePreviousWorkspaceOnFailure() {
+        val repo = repository()
+        repo.refresh()
+        assertNotNull(repo.usage())
+        assertEquals(1, repo.credits)
+        account = "second-workspace"
+        assertThrows(UserError::class.java) { repo.consumeReset("selected") }
+        assertTrue(posts.isEmpty())
+        failUsage = true
+        failCredits = true
+        repo.refresh()
+        assertNull(repo.usage())
+        assertNull(repo.credits)
+        assertNotNull(repo.error)
+    }
+
+    @Test fun pendingResetBlocksSwitchWithoutLosingItsRequest() {
+        timedOutReset()
+        val repo = repository()
+        val pending = repo.pendingResetRequestId
+        repo.checkRootSelection(Credentials("test-token", account))
+        assertThrows(UserError::class.java) {
+            repo.checkRootSelection(Credentials("test-token", "second-workspace"))
+        }
+        assertEquals(pending, repo.pendingResetRequestId)
+        assertEquals(1, posts.size)
+    }
+
     @Test fun timeoutReconcilesAfterRestartEvenWhenUsageFailsWithoutAnotherPost() {
         timedOutReset()
         val timestamp = repository().updatedAt

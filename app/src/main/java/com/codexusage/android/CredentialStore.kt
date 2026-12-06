@@ -22,8 +22,16 @@ class CredentialStore(context: Context, private val providedKey: (() -> SecretKe
     private val prefs = context.getSharedPreferences("credentials", Context.MODE_PRIVATE)
     val mode: String? get() = prefs.getString("mode", null)
     val rootPath: String? get() = prefs.getString("path", null)
+    private fun workspaceSelection(): WorkspaceSelection? {
+        val workspace = prefs.getString("workspace_id", null) ?: return null
+        val user = prefs.getString("workspace_user_id", null)
+            ?: throw UserError("工作区选择无效，请重新选择工作区")
+        return WorkspaceSelection(user, workspace)
+    }
+
     fun description(): String = when (mode) {
-        "root" -> "Root 自动读取\n${rootPath.orEmpty()}"
+        "root" -> "Root 自动读取\n${rootPath.orEmpty()}" +
+            (prefs.getString("workspace_id", null)?.let { "\n工作区：$it" } ?: "")
         "import" -> {
             val expiry = runCatching { load().expiresAt }.getOrNull()?.let {
                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
@@ -54,14 +62,20 @@ class CredentialStore(context: Context, private val providedKey: (() -> SecretKe
             throw UserError("无法保存凭据，请重试")
     }
 
-    fun selectRoot(path: String) {
-        RootAccess.credentials(path)
-        if (!prefs.edit().clear().putString("mode", "root").putString("path", path).commit())
-            throw UserError("无法保存凭据路径，请重试")
+    internal fun selectRoot(
+        path: String, selection: WorkspaceSelection? = null, beforeSave: (Credentials) -> Unit = {}
+    ) {
+        // Re-read on confirmation: the user may have logged out or switched accounts in the meantime.
+        beforeSave(RootAccess.credentials(path, selection))
+        val editor = prefs.edit().clear().putString("mode", "root").putString("path", path)
+        selection?.let {
+            editor.putString("workspace_user_id", it.userId).putString("workspace_id", it.workspaceId)
+        }
+        if (!editor.commit()) throw UserError("无法保存凭据路径，请重试")
     }
 
     fun load(): Credentials = when (mode) {
-        "root" -> RootAccess.credentials(rootPath ?: throw UserError("请重新选择 Root 凭据"))
+        "root" -> RootAccess.credentials(rootPath ?: throw UserError("请重新选择 Root 凭据"), workspaceSelection())
         "import" -> try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, decode(prefs.getString("iv", "")!!)))
@@ -121,12 +135,18 @@ object RootAccess {
 
     fun read(path: String): ByteArray = execute(RootCommands.read(path))
 
-    fun credentials(path: String): Credentials {
-        val sessionPath = ChatGptAuthParser.sessionPath(path) ?: return AuthParser.parse(read(path))
+    internal fun credentials(path: String, selection: WorkspaceSelection? = null): Credentials {
+        if (ChatGptAuthParser.sessionPath(path) != null) return chatGptLogin(path).credentials(selection)
+        check(selection == null)
+        return AuthParser.parse(read(path))
+    }
+
+    internal fun chatGptLogin(path: String): ChatGptLogin {
+        val sessionPath = ChatGptAuthParser.sessionPath(path) ?: throw UserError("请选择 ChatGPT 的认证存储 XML")
         val session = read(sessionPath)
         val auth = read(path)
         // Avoid mixing login state if ChatGPT switches accounts while we read it.
         if (!session.contentEquals(read(sessionPath))) throw UserError("ChatGPT 会话已变化，请重新刷新")
-        return ChatGptAuthParser.parse(auth, session)
+        return ChatGptAuthParser.inspect(auth, session)
     }
 }

@@ -481,13 +481,41 @@ class MainActivity : Activity() {
     }
 
     private fun selectRoot(path: String) {
+        if (ChatGptAuthParser.sessionPath(path) == null) {
+            saveRoot(path)
+            return
+        }
+        var userId = ""
+        var choices = emptyList<ChatGptWorkspace>()
+        task("正在读取 ChatGPT 工作区…", after = {
+            if (choices.size == 1) {
+                saveRoot(path, WorkspaceSelection(userId, choices.single().id))
+            } else {
+                AlertDialog.Builder(this).setTitle("选择要查询的 ChatGPT 工作区")
+                    .setItems(choices.map { it.label }.toTypedArray()) { _, index ->
+                        saveRoot(path, WorkspaceSelection(userId, choices[index].id))
+                    }
+                    .setNegativeButton("取消", null).show()
+            }
+        }) {
+            val login = synchronized(RepositoryLock) { RootAccess.chatGptLogin(path) }
+            userId = login.userId
+            choices = login.workspaces
+            if (choices.isEmpty()) login.credentials() // Show the same actionable error as a refresh.
+            null
+        }
+    }
+
+    private fun saveRoot(path: String, selection: WorkspaceSelection? = null) {
         task("正在验证 Root 凭据…") {
             synchronized(RepositoryLock) {
-                CredentialStore(this).selectRoot(path)
-                UsageRepository(this).clear()
+                val repository = UsageRepository(this)
+                CredentialStore(this).selectRoot(path, selection, repository::checkRootSelection)
+                // The existing pending request, if any, belongs to this exact workspace.
+                if (!repository.resetPending) repository.clear()
                 configured()
             }
-            "已选择 Root 凭据，每次刷新会重新读取"
+            if (selection != null) "已选工作区，正在查询额度" else "已选择 Root 凭据，每次刷新会重新读取"
         }
     }
 
