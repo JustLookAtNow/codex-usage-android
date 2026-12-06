@@ -205,6 +205,20 @@ class WidgetGoldSilkTest {
                         }
                         assertTrue("No mist changes above the fill", smokeChanges(1 until track.top.toInt()))
                         assertTrue("No mist changes below the fill", smokeChanges(track.bottom.toInt() until container.height - 1))
+                        val glitter = mutableSetOf<Int>()
+                        for (time in listOf(490L, 725L, 1160L, 1800L, 3140L)) {
+                            seek(animated, time)
+                            val withGrains = draw(container)
+                            val mid = track.centerY().toInt()
+                            val radius = (track.height() * 0.23f).roundToInt().coerceAtLeast(1)
+                            for (x in container.width / 12 until container.width * 11 / 12) {
+                                if ((mid - radius..mid + radius).any { y ->
+                                    Color.blue(withGrains.getPixel(x, y)) -
+                                        Color.blue(first.getPixel(x, y)) > 14
+                                }) glitter += x * 10 / container.width
+                            }
+                        }
+                        assertTrue("Gold grains must brighten in separate parts of the fill", glitter.size >= 2)
                         seek(animated, 12100)
                         assertFalse("Mist stopped after one pass", first.sameAs(draw(container)))
                         // A blur may leave an imperceptible alpha fringe, but must

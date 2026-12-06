@@ -8,11 +8,11 @@
             <path android:name="upper_mist" android:fillAlpha="0.72"
                 android:pathData="M35,26 C95,29 128,16 195,17 C263,18 296,5 375,8 C445,11 465,23 542,19 C620,15 661,8 730,15 C805,23 858,16 965,25 C888,34 823,31 747,28 C666,25 624,36 550,35 C476,34 428,27 365,27 C296,27 250,37 190,33 C126,28 82,35 35,26 Z">
                 <aapt:attr name="android:fillColor">
-                    <gradient android:startX="0" android:startY="27" android:endX="0" android:endY="5"
+                    <gradient android:startX="0" android:startY="30" android:endX="0" android:endY="2"
                         android:type="linear" android:tileMode="clamp">
                         <item android:offset="0" android:color="#00FFC451" />
-                        <item android:offset="0.34" android:color="#ACFFC451" />
-                        <item android:offset="0.75" android:color="#32FFC451" />
+                        <item android:offset="0.34" android:color="#EFFFBE3E" />
+                        <item android:offset="0.75" android:color="#75FFB234" />
                         <item android:offset="1" android:color="#00FFC451" />
                     </gradient>
                 </aapt:attr>
@@ -20,15 +20,64 @@
             <path android:name="lower_mist" android:fillAlpha="0.72"
                 android:pathData="M50,71 C114,70 147,63 213,65 C279,68 327,76 389,73 C458,70 490,62 555,64 C619,66 654,76 726,75 C789,74 835,62 950,73 C862,78 804,90 734,88 C665,86 622,77 554,79 C491,81 457,93 389,91 C323,89 285,81 213,82 C144,83 99,78 50,71 Z">
                 <aapt:attr name="android:fillColor">
-                    <gradient android:startX="0" android:startY="65" android:endX="0" android:endY="94"
+                    <gradient android:startX="0" android:startY="65" android:endX="0" android:endY="97"
                         android:type="linear" android:tileMode="clamp">
                         <item android:offset="0" android:color="#00FFC451" />
-                        <item android:offset="0.34" android:color="#83FFB633" />
-                        <item android:offset="0.75" android:color="#24FFB633" />
+                        <item android:offset="0.34" android:color="#DAFFB32D" />
+                        <item android:offset="0.75" android:color="#68FF9F22" />
                         <item android:offset="1" android:color="#00FFC451" />
                     </gradient>
                 </aapt:attr>
             </path>
+            <group android:name="front_curl_flow" android:translateX="-155">
+                <path android:name="front_curl" android:fillAlpha="0" android:pathData="M220,26 C283,29 312,6 380,7 C452,8 483,23 549,21 C603,19 644,9 704,14 C650,26 601,31 543,31 C477,31 422,19 371,21 C320,24 273,35 220,26 Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient android:startX="0" android:startY="28" android:endX="0" android:endY="2"
+                            android:type="linear">
+                            <item android:offset="0" android:color="#00FFC451" />
+                            <item android:offset="0.35" android:color="#FFFFD367" />
+                            <item android:offset="0.73" android:color="#81FFAA24" />
+                            <item android:offset="1" android:color="#00FFC451" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+            </group>
+            <group android:name="rear_curl_flow" android:translateX="-94">
+                <path android:name="rear_curl" android:fillAlpha="0" android:pathData="M245,73 C294,71 332,87 395,87 C464,87 488,73 551,73 C613,73 672,85 723,79 C668,91 613,92 550,88 C493,84 458,96 395,96 C329,96 293,78 245,73 Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient android:startX="0" android:startY="67" android:endX="0" android:endY="97"
+                            android:type="linear">
+                            <item android:offset="0" android:color="#00FFC451" />
+                            <item android:offset="0.35" android:color="#EFFFBE47" />
+                            <item android:offset="0.73" android:color="#74FF9D18" />
+                            <item android:offset="1" android:color="#00FFC451" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+            </group>
+            <!-- Sparkles are inside the common fill area for each bar height. -->
+            <path android:name="gold_grain_1" android:fillColor="#FFF8C0"
+                android:fillAlpha="0.10" android:pathData="M96.8,44 a4.2,3.5 0 1,0 8.4,0 a4.2,3.5 0 1,0 -8.4,0 z" />
+            <path android:name="gold_grain_2" android:fillColor="#FFE173"
+                android:fillAlpha="0.10" android:pathData="M175.3,55 a5.7,4.2 0 1,0 11.4,0 a5.7,4.2 0 1,0 -11.4,0 z" />
+            <path android:name="gold_grain_3" android:fillColor="#FFF3A0"
+                android:fillAlpha="0.10" android:pathData="M259.1,42 a3.9,3.1 0 1,0 7.8,0 a3.9,3.1 0 1,0 -7.8,0 z" />
+            <path android:name="gold_grain_4" android:fillColor="#FFF8C0"
+                android:fillAlpha="0.10" android:pathData="M359.8,53 a6.2,4.5 0 1,0 12.4,0 a6.2,4.5 0 1,0 -12.4,0 z" />
+            <path android:name="gold_grain_5" android:fillColor="#FFE173"
+                android:fillAlpha="0.10" android:pathData="M447.4,39 a4.6,3.5 0 1,0 9.2,0 a4.6,3.5 0 1,0 -9.2,0 z" />
+            <path android:name="gold_grain_6" android:fillColor="#FFF3A0"
+                android:fillAlpha="0.10" android:pathData="M527.1,57 a5.9,4.1 0 1,0 11.8,0 a5.9,4.1 0 1,0 -11.8,0 z" />
+            <path android:name="gold_grain_7" android:fillColor="#FFF8C0"
+                android:fillAlpha="0.10" android:pathData="M609.4,44 a5.6,4.3 0 1,0 11.2,0 a5.6,4.3 0 1,0 -11.2,0 z" />
+            <path android:name="gold_grain_8" android:fillColor="#FFE173"
+                android:fillAlpha="0.10" android:pathData="M698.8,55 a4.2,3 0 1,0 8.4,0 a4.2,3 0 1,0 -8.4,0 z" />
+            <path android:name="gold_grain_9" android:fillColor="#FFF3A0"
+                android:fillAlpha="0.10" android:pathData="M779.9,40 a6.1,4.5 0 1,0 12.2,0 a6.1,4.5 0 1,0 -12.2,0 z" />
+            <path android:name="gold_grain_10" android:fillColor="#FFF8C0"
+                android:fillAlpha="0.10" android:pathData="M866.6,52 a4.4,3.6 0 1,0 8.8,0 a4.4,3.6 0 1,0 -8.8,0 z" />
+            <path android:name="gold_grain_11" android:fillColor="#FFE173"
+                android:fillAlpha="0.10" android:pathData="M919.1,44 a3.9,3 0 1,0 7.8,0 a3.9,3 0 1,0 -7.8,0 z" />
         </vector>
     </aapt:attr>
     <target android:name="upper_mist">
@@ -37,10 +86,10 @@
                 <objectAnimator android:propertyName="pathData" android:valueType="pathType"
                     android:valueFrom="M35,26 C95,29 128,16 195,17 C263,18 296,5 375,8 C445,11 465,23 542,19 C620,15 661,8 730,15 C805,23 858,16 965,25 C888,34 823,31 747,28 C666,25 624,36 550,35 C476,34 428,27 365,27 C296,27 250,37 190,33 C126,28 82,35 35,26 Z"
                     android:valueTo="M35,26 C102,19 130,22 202,23 C274,24 315,14 379,13 C449,12 481,5 552,9 C621,13 657,26 731,22 C805,18 870,12 965,25 C884,35 825,30 749,30 C669,31 623,29 551,28 C479,27 437,37 369,34 C303,32 253,32 194,34 C130,35 80,32 35,26 Z"
-                    android:duration="7800" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:duration="6600" android:repeatCount="infinite" android:repeatMode="reverse"
                     android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
                 <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.72" android:valueTo="0.94"
-                    android:valueType="floatType" android:duration="7800" android:repeatCount="infinite"
+                    android:valueType="floatType" android:duration="6600" android:repeatCount="infinite"
                     android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
             </set>
         </aapt:attr>
@@ -51,12 +100,254 @@
                 <objectAnimator android:propertyName="pathData" android:valueType="pathType"
                     android:valueFrom="M50,71 C114,70 147,63 213,65 C279,68 327,76 389,73 C458,70 490,62 555,64 C619,66 654,76 726,75 C789,74 835,62 950,73 C862,78 804,90 734,88 C665,86 622,77 554,79 C491,81 457,93 389,91 C323,89 285,81 213,82 C144,83 99,78 50,71 Z"
                     android:valueTo="M50,71 C119,70 153,75 215,74 C281,73 321,62 388,64 C456,66 489,76 553,74 C620,72 658,63 729,66 C793,69 852,78 950,73 C874,83 810,85 733,83 C664,81 623,91 554,91 C488,91 456,81 388,80 C321,80 279,89 211,86 C144,83 98,77 50,71 Z"
-                    android:duration="10300" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:duration="9200" android:repeatCount="infinite" android:repeatMode="reverse"
                     android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
                 <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.72" android:valueTo="0.94"
-                    android:valueType="floatType" android:duration="10300" android:repeatCount="infinite"
+                    android:valueType="floatType" android:duration="9200" android:repeatCount="infinite"
                     android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
             </set>
+        </aapt:attr>
+    </target>
+    <target android:name="front_curl_flow">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="translateX" android:valueFrom="-155" android:valueTo="150"
+                android:valueType="floatType" android:duration="5350" android:startOffset="0"
+                android:repeatCount="infinite" android:interpolator="@android:anim/linear_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="front_curl">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:valueFrom="M220,26 C283,29 312,6 380,7 C452,8 483,23 549,21 C603,19 644,9 704,14 C650,26 601,31 543,31 C477,31 422,19 371,21 C320,24 273,35 220,26 Z" android:valueTo="M205,26 C269,23 313,14 376,14 C446,14 479,4 550,6 C610,8 656,25 720,24 C661,35 607,27 549,25 C487,23 426,31 369,29 C309,27 253,35 205,26 Z"
+                    android:duration="5350" android:startOffset="0" android:repeatCount="infinite"
+                    android:interpolator="@android:anim/linear_interpolator" />
+                <objectAnimator android:duration="5350" android:startOffset="0" android:repeatCount="infinite"
+                    android:interpolator="@android:anim/accelerate_decelerate_interpolator">
+                    <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.25" android:value="0.69" />
+                        <keyframe android:fraction="0.53" android:value="0.94" />
+                        <keyframe android:fraction="0.77" android:value="0.52" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="rear_curl_flow">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="translateX" android:valueFrom="-94" android:valueTo="181"
+                android:valueType="floatType" android:duration="6870" android:startOffset="1670"
+                android:repeatCount="infinite" android:interpolator="@android:anim/linear_interpolator" />
+        </aapt:attr>
+    </target>
+    <target android:name="rear_curl">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                    android:valueFrom="M245,73 C294,71 332,87 395,87 C464,87 488,73 551,73 C613,73 672,85 723,79 C668,91 613,92 550,88 C493,84 458,96 395,96 C329,96 293,78 245,73 Z" android:valueTo="M235,73 C285,82 335,72 396,75 C463,78 498,89 554,88 C612,87 665,74 729,77 C674,83 621,96 553,96 C490,96 456,88 391,88 C331,88 279,87 235,73 Z"
+                    android:duration="6870" android:startOffset="1670" android:repeatCount="infinite"
+                    android:interpolator="@android:anim/linear_interpolator" />
+                <objectAnimator android:duration="6870" android:startOffset="1670" android:repeatCount="infinite"
+                    android:interpolator="@android:anim/accelerate_decelerate_interpolator">
+                    <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                        <keyframe android:fraction="0" android:value="0" />
+                        <keyframe android:fraction="0.25" android:value="0.69" />
+                        <keyframe android:fraction="0.53" android:value="0.94" />
+                        <keyframe android:fraction="0.77" android:value="0.52" />
+                        <keyframe android:fraction="1" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+    <!-- Unequal periods and phases let each gold grain flicker independently. -->
+    <target android:name="gold_grain_1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="2137" android:startOffset="0" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.12" android:value="0.1" />
+                    <keyframe android:fraction="0.23" android:value="1" />
+                    <keyframe android:fraction="0.36" android:value="0.13" />
+                    <keyframe android:fraction="0.62" android:value="0.1" />
+                    <keyframe android:fraction="0.74" android:value="0.53" />
+                    <keyframe android:fraction="0.87" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="gold_grain_2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="3413" android:startOffset="210" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.26" android:value="0.1" />
+                    <keyframe android:fraction="0.37" android:value="1" />
+                    <keyframe android:fraction="0.5" android:value="0.13" />
+                    <keyframe android:fraction="0.69" android:value="0.1" />
+                    <keyframe android:fraction="0.81" android:value="0.53" />
+                    <keyframe android:fraction="0.94" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="gold_grain_3">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="2789" android:startOffset="480" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.14" android:value="0.1" />
+                    <keyframe android:fraction="0.25" android:value="1" />
+                    <keyframe android:fraction="0.38" android:value="0.13" />
+                    <keyframe android:fraction="0.57" android:value="0.1" />
+                    <keyframe android:fraction="0.69" android:value="0.53" />
+                    <keyframe android:fraction="0.82" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="gold_grain_4">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="3803" android:startOffset="0" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.08" android:value="0.1" />
+                    <keyframe android:fraction="0.19" android:value="1" />
+                    <keyframe android:fraction="0.32" android:value="0.13" />
+                    <keyframe android:fraction="0.54" android:value="0.1" />
+                    <keyframe android:fraction="0.66" android:value="0.53" />
+                    <keyframe android:fraction="0.79" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="gold_grain_5">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="2539" android:startOffset="690" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.19" android:value="0.1" />
+                    <keyframe android:fraction="0.3" android:value="1" />
+                    <keyframe android:fraction="0.43" android:value="0.13" />
+                    <keyframe android:fraction="0.66" android:value="0.1" />
+                    <keyframe android:fraction="0.78" android:value="0.53" />
+                    <keyframe android:fraction="0.91" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="gold_grain_6">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="3191" android:startOffset="75" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.13" android:value="0.1" />
+                    <keyframe android:fraction="0.24" android:value="1" />
+                    <keyframe android:fraction="0.37" android:value="0.13" />
+                    <keyframe android:fraction="0.71" android:value="0.1" />
+                    <keyframe android:fraction="0.83" android:value="0.53" />
+                    <keyframe android:fraction="0.96" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="gold_grain_7">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="4111" android:startOffset="360" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.05" android:value="0.1" />
+                    <keyframe android:fraction="0.16" android:value="1" />
+                    <keyframe android:fraction="0.29" android:value="0.13" />
+                    <keyframe android:fraction="0.48" android:value="0.1" />
+                    <keyframe android:fraction="0.6" android:value="0.53" />
+                    <keyframe android:fraction="0.73" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="gold_grain_8">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="2393" android:startOffset="930" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.13" android:value="0.1" />
+                    <keyframe android:fraction="0.24" android:value="1" />
+                    <keyframe android:fraction="0.37" android:value="0.13" />
+                    <keyframe android:fraction="0.66" android:value="0.1" />
+                    <keyframe android:fraction="0.78" android:value="0.53" />
+                    <keyframe android:fraction="0.91" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="gold_grain_9">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="2971" android:startOffset="120" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.23" android:value="0.1" />
+                    <keyframe android:fraction="0.34" android:value="1" />
+                    <keyframe android:fraction="0.47" android:value="0.13" />
+                    <keyframe android:fraction="0.67" android:value="0.1" />
+                    <keyframe android:fraction="0.79" android:value="0.53" />
+                    <keyframe android:fraction="0.92" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="gold_grain_10">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="3539" android:startOffset="510" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.09" android:value="0.1" />
+                    <keyframe android:fraction="0.2" android:value="1" />
+                    <keyframe android:fraction="0.33" android:value="0.13" />
+                    <keyframe android:fraction="0.52" android:value="0.1" />
+                    <keyframe android:fraction="0.64" android:value="0.53" />
+                    <keyframe android:fraction="0.77" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="gold_grain_11">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="2609" android:startOffset="260" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                    <keyframe android:fraction="0" android:value="0.1" />
+                    <keyframe android:fraction="0.25" android:value="0.1" />
+                    <keyframe android:fraction="0.36" android:value="1" />
+                    <keyframe android:fraction="0.49" android:value="0.13" />
+                    <keyframe android:fraction="0.72" android:value="0.1" />
+                    <keyframe android:fraction="0.84" android:value="0.53" />
+                    <keyframe android:fraction="0.97" android:value="0.12" />
+                    <keyframe android:fraction="1" android:value="0.1" />
+                </propertyValuesHolder>
+            </objectAnimator>
         </aapt:attr>
     </target>
 </animated-vector>
