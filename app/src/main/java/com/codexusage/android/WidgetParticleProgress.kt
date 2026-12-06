@@ -164,7 +164,7 @@ internal object WidgetParticleProgress {
     }
 
     private fun drawGoldWisps(context: Context, canvas: Canvas, track: RectF, height: Float) {
-        // Long, shallow silk curves remain visible even when the launcher pauses animation.
+        // A blurred trace remains when the launcher pauses the moving mist.
         val top = track.top
         val bottom = track.bottom
         val paths = listOf(
@@ -192,12 +192,10 @@ internal object WidgetParticleProgress {
                     Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
         }
         for (path in paths) {
-            paint.strokeWidth = 2.4f
-            paint.maskFilter = BlurMaskFilter(1.5f, BlurMaskFilter.Blur.NORMAL)
+            paint.strokeWidth = 2.8f
+            paint.maskFilter = BlurMaskFilter(2.0f, BlurMaskFilter.Blur.NORMAL)
             canvas.drawPath(path, paint)
             paint.maskFilter = null
-            paint.strokeWidth = 0.9f
-            canvas.drawPath(path, paint)
         }
     }
 
