@@ -15,7 +15,9 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 internal object WidgetParticleProgress {
     // Reserve the same glow space at every quota, so reaching 100% never moves text.
@@ -49,7 +51,7 @@ internal object WidgetParticleProgress {
             (metrics.top + metrics.bar) * height.toFloat() / metrics.height)
         // Reserve horizontal bleed only for the full bar. Without this inset
         // the bitmap crops the bloom right at each gold cap.
-        if (full) track.inset(minOf(track.height() * 0.50f, width * 0.07f), 0f)
+        if (full) track.inset(minOf(track.height() * 0.76f, width * 0.10f), 0f)
         return track
     }
 
@@ -84,12 +86,13 @@ internal object WidgetParticleProgress {
         singleWeekly: Boolean, widthDp: Float = 360f): Bitmap {
         val bitmap = bitmap(widthDp, size, singleWeekly)
         val track = trackBounds(bitmap.height, style, size, singleWeekly, bitmap.width, full = value == 100.0)
+        if (value == 100.0) drawGoldAura(context, bitmap, track)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = context.getColor(if (style == WidgetStyle.GLASS) R.color.widget_glass_track else R.color.widget_track)
         }
         val filled = fillPath(track, value)
-        if (value != null && value > 0.0) drawHalo(context, canvas, track, filled, value, color)
+        if (value != null && value > 0.0 && value != 100.0) drawHalo(context, canvas, track, filled, value, color)
         canvas.drawRoundRect(track, track.height() / 2f, track.height() / 2f, paint)
         if (value == null || value <= 0.0) return bitmap
         val end = (track.width() * value.coerceAtMost(100.0) / 100.0).toFloat()
@@ -137,24 +140,38 @@ internal object WidgetParticleProgress {
         return bitmap
     }
 
-    private fun drawHalo(context: Context, canvas: Canvas, track: RectF, filled: Path, value: Double, color: Int) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val height = track.height()
-        if (value == 100.0) {
-            val gold = context.getColor(R.color.widget_gold_glow)
-            // Both passes follow the same rounded silhouette, including the
-            // ends. They are part of the static image, not the grain animation.
-            paint.color = ColorUtils.setAlphaComponent(gold, 150)
-            paint.maskFilter = BlurMaskFilter(height * 0.41f, BlurMaskFilter.Blur.NORMAL)
-            canvas.drawPath(filled, paint)
-            paint.color = ColorUtils.setAlphaComponent(gold, 95)
-            paint.maskFilter = BlurMaskFilter(height * 0.21f, BlurMaskFilter.Blur.NORMAL)
-            canvas.drawPath(filled, paint)
-        } else {
-            paint.color = ColorUtils.setAlphaComponent(fillColor(context, value, color), 52)
-            paint.maskFilter = BlurMaskFilter(height * 0.24f, BlurMaskFilter.Blur.NORMAL)
-            canvas.drawPath(filled, paint)
+    private fun drawGoldAura(context: Context, bitmap: Bitmap, track: RectF) {
+        // Sample the distance to the actual rounded capsule. The outer tail
+        // fills the reserved space, then reaches zero before adjacent text.
+        val tint = context.getColor(R.color.widget_gold_aura) and 0x00ffffff
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        val radius = minOf(track.width(), track.height()) / 2f
+        val axisStart = track.left + radius
+        val axisEnd = track.right - radius
+        for (y in 0 until bitmap.height) {
+            val dy = abs(y + 0.5f - track.centerY())
+            val yReach = if (y < track.centerY()) track.top else bitmap.height - track.bottom
+            for (x in 0 until bitmap.width) {
+                val px = x + 0.5f
+                val dx = abs(px - px.coerceIn(axisStart, maxOf(axisStart, axisEnd)))
+                val distance = if (dx == 0f) dy else sqrt(dx * dx + dy * dy)
+                val xWeight = if (distance > 0f) dx / distance else 0f
+                val reach = (yReach + (track.left - yReach) * xWeight - 0.5f).coerceAtLeast(0.5f)
+                val t = ((distance - radius) / reach).coerceIn(0f, 1f)
+                val falloff = 1f - t * t
+                val alpha = (190f * falloff * falloff).roundToInt()
+                if (alpha > 0) pixels[y * bitmap.width + x] = (alpha shl 24) or tint
+            }
         }
+        bitmap.setPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+    }
+
+    private fun drawHalo(context: Context, canvas: Canvas, track: RectF, filled: Path, value: Double, color: Int) {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = ColorUtils.setAlphaComponent(fillColor(context, value, color), 52)
+            maskFilter = BlurMaskFilter(track.height() * 0.24f, BlurMaskFilter.Blur.NORMAL)
+        }
+        canvas.drawPath(filled, paint)
     }
 
     private fun drawGoldRim(context: Context, canvas: Canvas, track: RectF, filled: Path) {

@@ -244,6 +244,20 @@ class WidgetGoldSilkTest {
                 for (style in WidgetStyle.entries) for (size in listOf(WidgetSize.WIDE, WidgetSize.LARGE)) for (single in listOf(false, true)) {
                     val bitmap = UsageWidget.quotaProgress(context, 100.0, full, style, size, single)
                     val track = WidgetParticleProgress.trackBounds(bitmap.height, style, size, single)
+                    val cap = WidgetParticleProgress.trackBounds(
+                        bitmap.height, style, size, single, bitmap.width, full = true)
+                    val midY = cap.centerY().toInt()
+                    val midX = cap.centerX().toInt()
+                    val samples = listOf(
+                        (cap.left * 0.50f).toInt() to midY,
+                        ((cap.right + bitmap.width) * 0.50f).toInt() to midY,
+                        midX to (cap.top * 0.50f).toInt(),
+                        midX to ((cap.bottom + bitmap.height) * 0.50f).toInt(),
+                    )
+                    for ((x, y) in samples) {
+                        assertTrue("Gold is visible halfway into the outer halo: $style $size night=$night ($x, $y)",
+                            Color.alpha(bitmap.getPixel(x, y)) >= 75)
+                    }
                     val ordinary = UsageWidget.quotaProgress(context, 99.99, full, style, size, single)
                     var halo = 0
                     var goldAlpha = 0L
