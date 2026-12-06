@@ -96,8 +96,8 @@ internal object WidgetParticleProgress {
         // unrelated horizontal yellow patches. The ends share the same material.
         val colors = when {
             value == 100.0 -> intArrayOf(context.getColor(R.color.widget_gold_silk),
-                ColorUtils.blendARGB(fill, Color.WHITE, 0.38f), fill,
-                ColorUtils.blendARGB(fill, Color.WHITE, 0.20f), context.getColor(R.color.widget_gold_shadow))
+                ColorUtils.blendARGB(fill, context.getColor(R.color.widget_gold_silk), 0.45f), fill,
+                ColorUtils.blendARGB(fill, context.getColor(R.color.widget_gold_silk), 0.22f), context.getColor(R.color.widget_gold_shadow))
             value > 40.0 -> intArrayOf(context.getColor(R.color.widget_progress_green_top),
                 ColorUtils.blendARGB(fill, Color.WHITE, 0.12f), fill, fill,
                 context.getColor(R.color.widget_progress_green_bottom))

@@ -10,10 +10,10 @@
     <color name="widget_progress_green">#26C98D</color>
     <color name="widget_progress_green_top">#77EBC2</color>
     <color name="widget_progress_green_bottom">#16AF79</color>
-    <color name="widget_progress_gold">#F2B532</color>
-    <color name="widget_gold_silk">#FFF0AD</color>
+    <color name="widget_progress_gold">#F0AB18</color>
+    <color name="widget_gold_silk">#FFE37D</color>
     <color name="widget_gold_glow">#F1BD48</color>
-    <color name="widget_gold_shadow">#DA9826</color>
+    <color name="widget_gold_shadow">#BE7612</color>
     <color name="widget_preview_gold_glow_outer">#0FF1BD48</color>
     <color name="widget_preview_gold_glow_inner">#1FF1BD48</color>
     <color name="widget_preview_green_glow">#1426C98D</color>

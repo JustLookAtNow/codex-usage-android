@@ -192,9 +192,31 @@ class WidgetGoldSilkTest {
                         val container = view.findViewById<View>(if (single) R.id.widget_weekly_progress_container else R.id.widget_primary_progress_container)
                         val first = draw(container)
                         assertTrue(animated.isRunning)
-                        seek(animated, 2400)
+                        seek(animated, 1550)
                         val moved = draw(container)
                         assertFalse("Gold silk did not move: $style $size night=$night single=$single width=$width", first.sameAs(moved))
+                        // The visible smoke above the fill must change, not just pixels
+                        // inside the bar. Include a sample after the first loop restarts.
+                        val smokeBottom = (container.height *
+                            WidgetParticleProgress.trackBounds(100, style, size, single).top / 100f).toInt()
+                        assertTrue("No drifting smoke above gold: $style $size width=$width",
+                            (1 until smokeBottom).any { y ->
+                                (container.width / 4 until container.width * 3 / 4).any { x ->
+                                    Color.alpha(moved.getPixel(x, y)) - Color.alpha(first.getPixel(x, y)) > 8
+                                }
+                            })
+                        seek(animated, 4650)
+                        val returning = draw(container)
+                        val bottomStart = container.height * WidgetParticleProgress.trackBounds(
+                            100, style, size, single).bottom.toInt() / 100
+                        assertTrue("No returning smoke below gold: $style $size width=$width",
+                            (bottomStart + 1 until container.height - 1).any { y ->
+                                (container.width / 4 until container.width * 3 / 4).any { x ->
+                                    Color.alpha(returning.getPixel(x, y)) - Color.alpha(first.getPixel(x, y)) > 8
+                                }
+                            })
+                        seek(animated, 7750)
+                        assertFalse("Smoke stopped after one loop", first.sameAs(draw(container)))
                         // A blur may leave an imperceptible alpha fringe, but must
                         // fade out before the number or countdown's row.
                         val upper = (0 until container.width).maxOf { Color.alpha(moved.getPixel(it, 0)) }
