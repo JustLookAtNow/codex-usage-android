@@ -4,54 +4,6 @@
     <aapt:attr name="android:drawable">
         <vector android:width="140dp" android:height="13dp"
             android:viewportWidth="1000" android:viewportHeight="100">
-            <!-- The stationary blur has a stretchable middle and two soft
-                 radial ends. Matching their stops keeps the joins invisible. -->
-            <path android:name="bloom_middle" android:fillAlpha="0.16"
-                android:pathData="M39,0 H961 V96 H39 Z">
-                <aapt:attr name="android:fillColor">
-                    <gradient android:startX="0" android:endX="0" android:startY="0" android:endY="96"
-                        android:type="linear">
-                        <item android:offset="0" android:color="@color/widget_gold_bloom_clear" />
-                        <item android:offset="0.11" android:color="@color/widget_gold_bloom_haze" />
-                        <item android:offset="0.25" android:color="@color/widget_gold_bloom_peak" />
-                        <item android:offset="0.40" android:color="@color/widget_gold_bloom_clear" />
-                        <item android:offset="0.60" android:color="@color/widget_gold_bloom_clear" />
-                        <item android:offset="0.75" android:color="@color/widget_gold_bloom_peak" />
-                        <item android:offset="0.89" android:color="@color/widget_gold_bloom_haze" />
-                        <item android:offset="1" android:color="@color/widget_gold_bloom_clear" />
-                    </gradient>
-                </aapt:attr>
-            </path>
-            <group android:translateX="39" android:scaleX="0.8125">
-                <path android:name="bloom_left" android:fillAlpha="0.16"
-                    android:pathData="M0,0 H-48 V96 H0 Z">
-                    <aapt:attr name="android:fillColor">
-                        <gradient android:centerX="0" android:centerY="48" android:gradientRadius="48"
-                            android:type="radial">
-                        <item android:offset="0" android:color="@color/widget_gold_bloom_clear" />
-                        <item android:offset="0.20" android:color="@color/widget_gold_bloom_clear" />
-                        <item android:offset="0.50" android:color="@color/widget_gold_bloom_peak" />
-                        <item android:offset="0.78" android:color="@color/widget_gold_bloom_haze" />
-                        <item android:offset="1" android:color="@color/widget_gold_bloom_clear" />
-                        </gradient>
-                    </aapt:attr>
-                </path>
-            </group>
-            <group android:translateX="961" android:scaleX="0.8125">
-                <path android:name="bloom_right" android:fillAlpha="0.16"
-                    android:pathData="M0,0 H48 V96 H0 Z">
-                    <aapt:attr name="android:fillColor">
-                        <gradient android:centerX="0" android:centerY="48" android:gradientRadius="48"
-                            android:type="radial">
-                        <item android:offset="0" android:color="@color/widget_gold_bloom_clear" />
-                        <item android:offset="0.20" android:color="@color/widget_gold_bloom_clear" />
-                        <item android:offset="0.50" android:color="@color/widget_gold_bloom_peak" />
-                        <item android:offset="0.78" android:color="@color/widget_gold_bloom_haze" />
-                        <item android:offset="1" android:color="@color/widget_gold_bloom_clear" />
-                        </gradient>
-                    </aapt:attr>
-                </path>
-            </group>
             <!-- Sparkles are inside the common fill area for each bar height. -->
             <path android:name="gold_grain_1" android:fillColor="#FFF8C0"
                 android:fillAlpha="0.10" android:pathData="M96.8,44 a4.2,3.5 0 1,0 8.4,0 a4.2,3.5 0 1,0 -8.4,0 z" />
@@ -77,9 +29,6 @@
                 android:fillAlpha="0.10" android:pathData="M919.1,44 a3.9,3 0 1,0 7.8,0 a3.9,3 0 1,0 -7.8,0 z" />
         </vector>
     </aapt:attr>
-    <target android:name="bloom_middle" android:animation="@animator/widget_gold_breathe" />
-    <target android:name="bloom_left" android:animation="@animator/widget_gold_breathe" />
-    <target android:name="bloom_right" android:animation="@animator/widget_gold_breathe" />
     <!-- Unequal periods and phases let each gold grain flicker independently. -->
     <target android:name="gold_grain_1">
         <aapt:attr name="android:animation">
