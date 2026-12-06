@@ -18,7 +18,7 @@ import androidx.core.graphics.ColorUtils
 import kotlin.math.roundToInt
 
 internal object WidgetParticleProgress {
-    // Reserve the same smoke space at every quota, so reaching 100% never moves text.
+    // Reserve the same glow space at every quota, so reaching 100% never moves text.
     private data class Metrics(val height: Int, val top: Int, val bar: Int)
 
     private fun metrics(size: WidgetSize, singleWeekly: Boolean): Metrics {
@@ -130,12 +130,6 @@ internal object WidgetParticleProgress {
         }
         if (value == 100.0) drawGoldRim(context, canvas, track, filled)
         canvas.restore()
-        if (value == 100.0) {
-            canvas.save()
-            canvas.scale(bitmap.width / 1000f, 1f)
-            drawGoldWisps(context, canvas, track, bitmap.height.toFloat())
-            canvas.restore()
-        }
         return bitmap
     }
 
@@ -144,8 +138,8 @@ internal object WidgetParticleProgress {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = ColorUtils.setAlphaComponent(
                 if (gold) context.getColor(R.color.widget_gold_glow) else fillColor(context, value, color),
-                if (gold) 155 else 52)
-            maskFilter = BlurMaskFilter(track.height() * (if (gold) 0.30f else 0.24f), BlurMaskFilter.Blur.NORMAL)
+                if (gold) 104 else 52)
+            maskFilter = BlurMaskFilter(track.height() * (if (gold) 0.35f else 0.24f), BlurMaskFilter.Blur.NORMAL)
         }
         canvas.drawPath(filled, paint)
     }
@@ -161,42 +155,6 @@ internal object WidgetParticleProgress {
                 floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         }
         canvas.drawPath(filled, paint)
-    }
-
-    private fun drawGoldWisps(context: Context, canvas: Canvas, track: RectF, height: Float) {
-        // A blurred trace remains when the launcher pauses the moving mist.
-        val top = track.top
-        val bottom = track.bottom
-        val paths = listOf(
-            Path().apply {
-                moveTo(12f, top + 2f)
-                cubicTo(160f, top * 0.5f, 240f, top + top * 0.45f, 380f, top - top * 0.25f)
-                cubicTo(530f, 5f, 600f, top * 0.5f, 730f, top + 1f)
-                cubicTo(850f, top + top * 0.4f, 910f, 5f, 988f, top - 1f)
-            },
-            Path().apply {
-                moveTo(12f, bottom - 1f)
-                cubicTo(160f, bottom + 2f, 210f, height - 5f, 350f, bottom + 1f)
-                cubicTo(490f, bottom - 3f, 590f, height - 5f, 720f, bottom + 1f)
-                cubicTo(850f, bottom - 3f, 920f, bottom + 3f, 988f, bottom - 1f)
-            }
-        )
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeCap = Paint.Cap.ROUND
-            shader = LinearGradient(0f, 0f, 1000f, 0f,
-                intArrayOf(Color.TRANSPARENT,
-                    ColorUtils.setAlphaComponent(context.getColor(R.color.widget_gold_silk), 110),
-                    ColorUtils.setAlphaComponent(context.getColor(R.color.widget_gold_glow), 150),
-                    ColorUtils.setAlphaComponent(context.getColor(R.color.widget_gold_silk), 110),
-                    Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
-        }
-        for (path in paths) {
-            paint.strokeWidth = 2.8f
-            paint.maskFilter = BlurMaskFilter(2.0f, BlurMaskFilter.Blur.NORMAL)
-            canvas.drawPath(path, paint)
-            paint.maskFilter = null
-        }
     }
 
     private fun mask(context: Context, value: Double?, style: WidgetStyle, size: WidgetSize,
