@@ -1,7 +1,7 @@
 name: Android
 on:
   push:
-    branches: [main]
+    branches: [test/widget-gold-smoke-apk]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -31,7 +31,7 @@ jobs:
       - name: Install Android SDK components
         run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
       - name: Test, lint and build debug APK
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug --no-daemon
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug --no-daemon -PreleaseVersionName=2.1.3-gold-test -PreleaseVersionCode=2001004
       - uses: actions/upload-artifact@v4
         with:
           name: CodexUsage-Android-debug
