@@ -4,29 +4,31 @@
     <aapt:attr name="android:drawable">
         <vector android:width="140dp" android:height="13dp"
             android:viewportWidth="1000" android:viewportHeight="100">
-            <!-- Sparkles are inside the common fill area for each bar height. -->
-            <path android:name="gold_grain_1" android:fillColor="#FFF8C0"
-                android:fillAlpha="0.10" android:pathData="M96.8,44 a4.2,3.5 0 1,0 8.4,0 a4.2,3.5 0 1,0 -8.4,0 z" />
-            <path android:name="gold_grain_2" android:fillColor="#FFE173"
-                android:fillAlpha="0.10" android:pathData="M175.3,55 a5.7,4.2 0 1,0 11.4,0 a5.7,4.2 0 1,0 -11.4,0 z" />
-            <path android:name="gold_grain_3" android:fillColor="#FFF3A0"
-                android:fillAlpha="0.10" android:pathData="M259.1,42 a3.9,3.1 0 1,0 7.8,0 a3.9,3.1 0 1,0 -7.8,0 z" />
-            <path android:name="gold_grain_4" android:fillColor="#FFF8C0"
-                android:fillAlpha="0.10" android:pathData="M359.8,53 a6.2,4.5 0 1,0 12.4,0 a6.2,4.5 0 1,0 -12.4,0 z" />
-            <path android:name="gold_grain_5" android:fillColor="#FFE173"
-                android:fillAlpha="0.10" android:pathData="M447.4,39 a4.6,3.5 0 1,0 9.2,0 a4.6,3.5 0 1,0 -9.2,0 z" />
-            <path android:name="gold_grain_6" android:fillColor="#FFF3A0"
-                android:fillAlpha="0.10" android:pathData="M527.1,57 a5.9,4.1 0 1,0 11.8,0 a5.9,4.1 0 1,0 -11.8,0 z" />
-            <path android:name="gold_grain_7" android:fillColor="#FFF8C0"
-                android:fillAlpha="0.10" android:pathData="M609.4,44 a5.6,4.3 0 1,0 11.2,0 a5.6,4.3 0 1,0 -11.2,0 z" />
-            <path android:name="gold_grain_8" android:fillColor="#FFE173"
-                android:fillAlpha="0.10" android:pathData="M698.8,55 a4.2,3 0 1,0 8.4,0 a4.2,3 0 1,0 -8.4,0 z" />
-            <path android:name="gold_grain_9" android:fillColor="#FFF3A0"
-                android:fillAlpha="0.10" android:pathData="M779.9,40 a6.1,4.5 0 1,0 12.2,0 a6.1,4.5 0 1,0 -12.2,0 z" />
-            <path android:name="gold_grain_10" android:fillColor="#FFF8C0"
-                android:fillAlpha="0.10" android:pathData="M866.6,52 a4.4,3.6 0 1,0 8.8,0 a4.4,3.6 0 1,0 -8.8,0 z" />
-            <path android:name="gold_grain_11" android:fillColor="#FFE173"
-                android:fillAlpha="0.10" android:pathData="M919.1,44 a3.9,3 0 1,0 7.8,0 a3.9,3 0 1,0 -7.8,0 z" />
+            <!-- Keep grains inside the fill even when a narrow widget reserves width for the end glow. -->
+            <group android:pivotX="500" android:scaleX="0.88">
+                <path android:name="gold_grain_1" android:fillColor="#FFF8C0"
+                    android:fillAlpha="0.10" android:pathData="M96.8,44 a4.2,3.5 0 1,0 8.4,0 a4.2,3.5 0 1,0 -8.4,0 z" />
+                <path android:name="gold_grain_2" android:fillColor="#FFE173"
+                    android:fillAlpha="0.10" android:pathData="M175.3,55 a5.7,4.2 0 1,0 11.4,0 a5.7,4.2 0 1,0 -11.4,0 z" />
+                <path android:name="gold_grain_3" android:fillColor="#FFF3A0"
+                    android:fillAlpha="0.10" android:pathData="M259.1,42 a3.9,3.1 0 1,0 7.8,0 a3.9,3.1 0 1,0 -7.8,0 z" />
+                <path android:name="gold_grain_4" android:fillColor="#FFF8C0"
+                    android:fillAlpha="0.10" android:pathData="M359.8,53 a6.2,4.5 0 1,0 12.4,0 a6.2,4.5 0 1,0 -12.4,0 z" />
+                <path android:name="gold_grain_5" android:fillColor="#FFE173"
+                    android:fillAlpha="0.10" android:pathData="M447.4,39 a4.6,3.5 0 1,0 9.2,0 a4.6,3.5 0 1,0 -9.2,0 z" />
+                <path android:name="gold_grain_6" android:fillColor="#FFF3A0"
+                    android:fillAlpha="0.10" android:pathData="M527.1,57 a5.9,4.1 0 1,0 11.8,0 a5.9,4.1 0 1,0 -11.8,0 z" />
+                <path android:name="gold_grain_7" android:fillColor="#FFF8C0"
+                    android:fillAlpha="0.10" android:pathData="M609.4,44 a5.6,4.3 0 1,0 11.2,0 a5.6,4.3 0 1,0 -11.2,0 z" />
+                <path android:name="gold_grain_8" android:fillColor="#FFE173"
+                    android:fillAlpha="0.10" android:pathData="M698.8,55 a4.2,3 0 1,0 8.4,0 a4.2,3 0 1,0 -8.4,0 z" />
+                <path android:name="gold_grain_9" android:fillColor="#FFF3A0"
+                    android:fillAlpha="0.10" android:pathData="M779.9,40 a6.1,4.5 0 1,0 12.2,0 a6.1,4.5 0 1,0 -12.2,0 z" />
+                <path android:name="gold_grain_10" android:fillColor="#FFF8C0"
+                    android:fillAlpha="0.10" android:pathData="M866.6,52 a4.4,3.6 0 1,0 8.8,0 a4.4,3.6 0 1,0 -8.8,0 z" />
+                <path android:name="gold_grain_11" android:fillColor="#FFE173"
+                    android:fillAlpha="0.10" android:pathData="M919.1,44 a3.9,3 0 1,0 7.8,0 a3.9,3 0 1,0 -7.8,0 z" />
+            </group>
         </vector>
     </aapt:attr>
     <!-- Unequal periods and phases let each gold grain flicker independently. -->
