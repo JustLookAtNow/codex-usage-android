@@ -4,144 +4,58 @@
     <aapt:attr name="android:drawable">
         <vector android:width="140dp" android:height="13dp"
             android:viewportWidth="1000" android:viewportHeight="100">
-            <group android:name="bright_orbit" android:translateX="155" android:translateY="48">
-                <path android:name="bright_wisp" android:strokeColor="#FFF09A"
-                    android:strokeAlpha="0" android:strokeWidth="6" android:strokeLineCap="round"
-                    android:fillColor="@android:color/transparent"
-                    android:pathData="M-115,4 C-73,-15 -52,9 -13,5 C25,1 48,-12 78,-5 C95,-1 102,0 115,-2" />
-            </group>
-            <group android:name="soft_orbit" android:translateX="845" android:translateY="48">
-                <path android:name="soft_wisp" android:strokeColor="#FFC645"
-                    android:strokeAlpha="0" android:strokeWidth="5" android:strokeLineCap="round"
-                    android:fillColor="@android:color/transparent"
-                    android:pathData="M-93,-4 C-52,7 -38,-7 -7,-3 C29,1 39,9 65,3 C76,1 85,-3 93,-4" />
-            </group>
+            <!-- Diffuse shapes deform in place, rather than moving a strip around the bar. -->
+            <path android:name="upper_mist" android:fillAlpha="0.72"
+                android:pathData="M35,26 C95,29 128,16 195,17 C263,18 296,5 375,8 C445,11 465,23 542,19 C620,15 661,8 730,15 C805,23 858,16 965,25 C888,34 823,31 747,28 C666,25 624,36 550,35 C476,34 428,27 365,27 C296,27 250,37 190,33 C126,28 82,35 35,26 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:startX="0" android:startY="27" android:endX="0" android:endY="5"
+                        android:type="linear" android:tileMode="clamp">
+                        <item android:offset="0" android:color="#00FFC451" />
+                        <item android:offset="0.34" android:color="#ACFFC451" />
+                        <item android:offset="0.75" android:color="#32FFC451" />
+                        <item android:offset="1" android:color="#00FFC451" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:name="lower_mist" android:fillAlpha="0.72"
+                android:pathData="M50,71 C114,70 147,63 213,65 C279,68 327,76 389,73 C458,70 490,62 555,64 C619,66 654,76 726,75 C789,74 835,62 950,73 C862,78 804,90 734,88 C665,86 622,77 554,79 C491,81 457,93 389,91 C323,89 285,81 213,82 C144,83 99,78 50,71 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient android:startX="0" android:startY="65" android:endX="0" android:endY="94"
+                        android:type="linear" android:tileMode="clamp">
+                        <item android:offset="0" android:color="#00FFC451" />
+                        <item android:offset="0.34" android:color="#83FFB633" />
+                        <item android:offset="0.75" android:color="#24FFB633" />
+                        <item android:offset="1" android:color="#00FFC451" />
+                    </gradient>
+                </aapt:attr>
+            </path>
         </vector>
     </aapt:attr>
-    <!-- The host animates the two curls along opposite phases of one closed
-         orbit. Their contours spread and their opacity reaches zero at the seam. -->
-    <target android:name="bright_orbit">
-        <aapt:attr name="android:animation">
-            <objectAnimator android:duration="6200" android:repeatCount="infinite"
-                android:interpolator="@android:anim/linear_interpolator">
-                <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
-                    <keyframe android:fraction="0" android:value="155" />
-                    <keyframe android:fraction="0.08" android:value="206" />
-                    <keyframe android:fraction="0.18" android:value="345" />
-                    <keyframe android:fraction="0.25" android:value="500" />
-                    <keyframe android:fraction="0.32" android:value="655" />
-                    <keyframe android:fraction="0.42" android:value="794" />
-                    <keyframe android:fraction="0.5" android:value="845" />
-                    <keyframe android:fraction="0.58" android:value="794" />
-                    <keyframe android:fraction="0.68" android:value="655" />
-                    <keyframe android:fraction="0.75" android:value="500" />
-                    <keyframe android:fraction="0.82" android:value="345" />
-                    <keyframe android:fraction="0.92" android:value="206" />
-                    <keyframe android:fraction="1" android:value="155" />
-                </propertyValuesHolder>
-                <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
-                    <keyframe android:fraction="0" android:value="48" />
-                    <keyframe android:fraction="0.08" android:value="28" />
-                    <keyframe android:fraction="0.18" android:value="19" />
-                    <keyframe android:fraction="0.25" android:value="16" />
-                    <keyframe android:fraction="0.32" android:value="19" />
-                    <keyframe android:fraction="0.42" android:value="28" />
-                    <keyframe android:fraction="0.5" android:value="48" />
-                    <keyframe android:fraction="0.58" android:value="70" />
-                    <keyframe android:fraction="0.68" android:value="79" />
-                    <keyframe android:fraction="0.75" android:value="82" />
-                    <keyframe android:fraction="0.82" android:value="79" />
-                    <keyframe android:fraction="0.92" android:value="70" />
-                    <keyframe android:fraction="1" android:value="48" />
-                </propertyValuesHolder>
-            </objectAnimator>
-        </aapt:attr>
-    </target>
-    <target android:name="bright_wisp">
+    <target android:name="upper_mist">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
                 <objectAnimator android:propertyName="pathData" android:valueType="pathType"
-                    android:valueFrom="M-115,4 C-73,-15 -52,9 -13,5 C25,1 48,-12 78,-5 C95,-1 102,0 115,-2"
-                    android:valueTo="M-132,2 C-89,3 -63,-12 -21,-7 C18,-2 34,12 71,3 C98,-3 116,-4 132,0"
-                    android:duration="6200" android:repeatCount="infinite"
-                    android:interpolator="@android:anim/linear_interpolator" />
-                <objectAnimator android:propertyName="strokeWidth" android:valueFrom="6" android:valueTo="13"
-                    android:valueType="floatType" android:duration="6200" android:repeatCount="infinite"
-                    android:interpolator="@android:anim/linear_interpolator" />
-                <objectAnimator android:duration="6200" android:repeatCount="infinite"
-                    android:interpolator="@android:anim/linear_interpolator">
-                    <propertyValuesHolder android:propertyName="strokeAlpha" android:valueType="floatType">
-                        <keyframe android:fraction="0" android:value="0" />
-                        <keyframe android:fraction="0.1" android:value="0.29" />
-                        <keyframe android:fraction="0.25" android:value="0.58" />
-                        <keyframe android:fraction="0.54" android:value="0.48" />
-                        <keyframe android:fraction="0.75" android:value="0.38" />
-                        <keyframe android:fraction="0.93" android:value="0.1" />
-                        <keyframe android:fraction="1" android:value="0" />
-                    </propertyValuesHolder>
-                </objectAnimator>
+                    android:valueFrom="M35,26 C95,29 128,16 195,17 C263,18 296,5 375,8 C445,11 465,23 542,19 C620,15 661,8 730,15 C805,23 858,16 965,25 C888,34 823,31 747,28 C666,25 624,36 550,35 C476,34 428,27 365,27 C296,27 250,37 190,33 C126,28 82,35 35,26 Z"
+                    android:valueTo="M35,26 C102,19 130,22 202,23 C274,24 315,14 379,13 C449,12 481,5 552,9 C621,13 657,26 731,22 C805,18 870,12 965,25 C884,35 825,30 749,30 C669,31 623,29 551,28 C479,27 437,37 369,34 C303,32 253,32 194,34 C130,35 80,32 35,26 Z"
+                    android:duration="7800" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+                <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.72" android:valueTo="0.94"
+                    android:valueType="floatType" android:duration="7800" android:repeatCount="infinite"
+                    android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
             </set>
         </aapt:attr>
     </target>
-    <target android:name="soft_orbit">
-        <aapt:attr name="android:animation">
-            <objectAnimator android:duration="6200" android:repeatCount="infinite"
-                android:interpolator="@android:anim/linear_interpolator">
-                <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
-                    <keyframe android:fraction="0" android:value="845" />
-                    <keyframe android:fraction="0.08" android:value="794" />
-                    <keyframe android:fraction="0.18" android:value="655" />
-                    <keyframe android:fraction="0.25" android:value="500" />
-                    <keyframe android:fraction="0.32" android:value="345" />
-                    <keyframe android:fraction="0.42" android:value="206" />
-                    <keyframe android:fraction="0.5" android:value="155" />
-                    <keyframe android:fraction="0.58" android:value="206" />
-                    <keyframe android:fraction="0.68" android:value="345" />
-                    <keyframe android:fraction="0.75" android:value="500" />
-                    <keyframe android:fraction="0.82" android:value="655" />
-                    <keyframe android:fraction="0.92" android:value="794" />
-                    <keyframe android:fraction="1" android:value="845" />
-                </propertyValuesHolder>
-                <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
-                    <keyframe android:fraction="0" android:value="48" />
-                    <keyframe android:fraction="0.08" android:value="70" />
-                    <keyframe android:fraction="0.18" android:value="79" />
-                    <keyframe android:fraction="0.25" android:value="82" />
-                    <keyframe android:fraction="0.32" android:value="79" />
-                    <keyframe android:fraction="0.42" android:value="70" />
-                    <keyframe android:fraction="0.5" android:value="48" />
-                    <keyframe android:fraction="0.58" android:value="28" />
-                    <keyframe android:fraction="0.68" android:value="19" />
-                    <keyframe android:fraction="0.75" android:value="16" />
-                    <keyframe android:fraction="0.82" android:value="19" />
-                    <keyframe android:fraction="0.92" android:value="28" />
-                    <keyframe android:fraction="1" android:value="48" />
-                </propertyValuesHolder>
-            </objectAnimator>
-        </aapt:attr>
-    </target>
-    <target android:name="soft_wisp">
+    <target android:name="lower_mist">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
                 <objectAnimator android:propertyName="pathData" android:valueType="pathType"
-                    android:valueFrom="M-93,-4 C-52,7 -38,-7 -7,-3 C29,1 39,9 65,3 C76,1 85,-3 93,-4"
-                    android:valueTo="M-110,-2 C-77,-10 -53,8 -10,6 C19,5 37,-8 66,-6 C84,-5 98,3 110,1"
-                    android:duration="6200" android:repeatCount="infinite"
-                    android:interpolator="@android:anim/linear_interpolator" />
-                <objectAnimator android:propertyName="strokeWidth" android:valueFrom="5" android:valueTo="10"
-                    android:valueType="floatType" android:duration="6200" android:repeatCount="infinite"
-                    android:interpolator="@android:anim/linear_interpolator" />
-                <objectAnimator android:duration="6200" android:repeatCount="infinite"
-                    android:interpolator="@android:anim/linear_interpolator">
-                    <propertyValuesHolder android:propertyName="strokeAlpha" android:valueType="floatType">
-                        <keyframe android:fraction="0" android:value="0" />
-                        <keyframe android:fraction="0.13" android:value="0.14" />
-                        <keyframe android:fraction="0.38" android:value="0.35" />
-                        <keyframe android:fraction="0.62" android:value="0.31" />
-                        <keyframe android:fraction="0.84" android:value="0.2" />
-                        <keyframe android:fraction="1" android:value="0" />
-                    </propertyValuesHolder>
-                </objectAnimator>
+                    android:valueFrom="M50,71 C114,70 147,63 213,65 C279,68 327,76 389,73 C458,70 490,62 555,64 C619,66 654,76 726,75 C789,74 835,62 950,73 C862,78 804,90 734,88 C665,86 622,77 554,79 C491,81 457,93 389,91 C323,89 285,81 213,82 C144,83 99,78 50,71 Z"
+                    android:valueTo="M50,71 C119,70 153,75 215,74 C281,73 321,62 388,64 C456,66 489,76 553,74 C620,72 658,63 729,66 C793,69 852,78 950,73 C874,83 810,85 733,83 C664,81 623,91 554,91 C488,91 456,81 388,80 C321,80 279,89 211,86 C144,83 98,77 50,71 Z"
+                    android:duration="10300" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
+                <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.72" android:valueTo="0.94"
+                    android:valueType="floatType" android:duration="10300" android:repeatCount="infinite"
+                    android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
             </set>
         </aapt:attr>
     </target>
