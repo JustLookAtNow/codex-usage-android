@@ -43,17 +43,21 @@ internal object WidgetParticleProgress {
     }
 
     fun trackBounds(height: Int, style: WidgetStyle, size: WidgetSize, singleWeekly: Boolean,
-        width: Int = 1000): RectF {
+        width: Int = 1000, full: Boolean = false): RectF {
         val metrics = metrics(size, singleWeekly)
-        return RectF(0f, metrics.top * height.toFloat() / metrics.height, width.toFloat(),
+        val track = RectF(0f, metrics.top * height.toFloat() / metrics.height, width.toFloat(),
             (metrics.top + metrics.bar) * height.toFloat() / metrics.height)
+        // Reserve horizontal bleed only for the full bar. Without this inset
+        // the bitmap crops the bloom right at each gold cap.
+        if (full) track.inset(minOf(track.height() * 0.50f, width * 0.07f), 0f)
+        return track
     }
 
     private fun fillPath(track: RectF, value: Double?): Path {
         val end = (track.width() * (value ?: 0.0).coerceIn(0.0, 100.0) / 100.0).toFloat()
         val radius = track.height() / 2f
         return Path().apply {
-            if (end > 0f) addRoundRect(RectF(0f, track.top, end, track.bottom),
+            if (end > 0f) addRoundRect(RectF(track.left, track.top, track.left + end, track.bottom),
                 minOf(radius, end / 2f), radius, Path.Direction.CW)
         }
     }
@@ -79,7 +83,7 @@ internal object WidgetParticleProgress {
     fun render(context: Context, value: Double?, color: Int, style: WidgetStyle, size: WidgetSize,
         singleWeekly: Boolean, widthDp: Float = 360f): Bitmap {
         val bitmap = bitmap(widthDp, size, singleWeekly)
-        val track = trackBounds(bitmap.height, style, size, singleWeekly, bitmap.width)
+        val track = trackBounds(bitmap.height, style, size, singleWeekly, bitmap.width, full = value == 100.0)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = context.getColor(if (style == WidgetStyle.GLASS) R.color.widget_glass_track else R.color.widget_track)
@@ -134,14 +138,23 @@ internal object WidgetParticleProgress {
     }
 
     private fun drawHalo(context: Context, canvas: Canvas, track: RectF, filled: Path, value: Double, color: Int) {
-        val gold = value == 100.0
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = ColorUtils.setAlphaComponent(
-                if (gold) context.getColor(R.color.widget_gold_glow) else fillColor(context, value, color),
-                if (gold) 104 else 52)
-            maskFilter = BlurMaskFilter(track.height() * (if (gold) 0.35f else 0.24f), BlurMaskFilter.Blur.NORMAL)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val height = track.height()
+        if (value == 100.0) {
+            val gold = context.getColor(R.color.widget_gold_glow)
+            // Both passes follow the same rounded silhouette, including the
+            // ends. They are part of the static image, not the grain animation.
+            paint.color = ColorUtils.setAlphaComponent(gold, 150)
+            paint.maskFilter = BlurMaskFilter(height * 0.41f, BlurMaskFilter.Blur.NORMAL)
+            canvas.drawPath(filled, paint)
+            paint.color = ColorUtils.setAlphaComponent(gold, 95)
+            paint.maskFilter = BlurMaskFilter(height * 0.21f, BlurMaskFilter.Blur.NORMAL)
+            canvas.drawPath(filled, paint)
+        } else {
+            paint.color = ColorUtils.setAlphaComponent(fillColor(context, value, color), 52)
+            paint.maskFilter = BlurMaskFilter(height * 0.24f, BlurMaskFilter.Blur.NORMAL)
+            canvas.drawPath(filled, paint)
         }
-        canvas.drawPath(filled, paint)
     }
 
     private fun drawGoldRim(context: Context, canvas: Canvas, track: RectF, filled: Path) {

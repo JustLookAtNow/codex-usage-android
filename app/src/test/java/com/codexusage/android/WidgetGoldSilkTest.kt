@@ -174,7 +174,7 @@ class WidgetGoldSilkTest {
         }
     }
 
-    @Test fun fullHaloBreathesAcrossWidthsAndStopsWhenQuotaChanges() {
+    @Test fun fullHaloStaysStillWhileGoldGrainsTwinkle() {
         Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
             for (night in listOf(false, true)) {
                 val context = themed(controller.get(), night)
@@ -192,23 +192,26 @@ class WidgetGoldSilkTest {
                         val container = view.findViewById<View>(if (single) R.id.widget_weekly_progress_container else R.id.widget_primary_progress_container)
                         val first = draw(container)
                         assertTrue(animated.isRunning)
-                        seek(animated, 2800)
-                        val bright = draw(container)
-                        val track = WidgetParticleProgress.trackBounds(container.height, style, size, single)
-                        fun glowGain(x: Int, rows: IntRange) = rows.maxOf { y ->
-                            Color.alpha(bright.getPixel(x, y)) - Color.alpha(first.getPixel(x, y))
+                        val track = WidgetParticleProgress.trackBounds(
+                            container.height, style, size, single, container.width, full = true)
+                        val y = track.centerY().toInt()
+                        val caps = listOf((track.left - 1.5f).toInt(), (track.right + 1f).toInt())
+                            .map { it.coerceIn(0, container.width - 1) }
+                        for (x in caps) {
+                            assertTrue("Both end caps must have gold outside the fill: size=$size width=$width",
+                                Color.alpha(first.getPixel(x, y)) in 10..200)
                         }
-                        for (fraction in listOf(0.13, 0.50, 0.87)) {
-                            val x = (container.width * fraction).toInt()
-                            assertTrue("Upper halo must breathe across the fill",
-                                glowGain(x, 1 until track.top.toInt()) > 14)
-                            assertTrue("Lower halo must breathe across the fill",
-                                glowGain(x, track.bottom.toInt() until container.height - 1) > 14)
-                        }
+                        val glowSamples = caps.map { x -> x to y } +
+                            listOf(container.width / 4, container.width / 2, container.width * 3 / 4)
+                                .flatMap { x -> listOf(x to track.top.toInt() - 2, x to track.bottom.toInt() + 2) }
                         val glitter = mutableSetOf<Int>()
                         for (time in listOf(490L, 725L, 1160L, 1800L, 3140L)) {
                             seek(animated, time)
                             val withGrains = draw(container)
+                            for ((x, sampleY) in glowSamples) {
+                                assertEquals("Only the grains should animate",
+                                    first.getPixel(x, sampleY), withGrains.getPixel(x, sampleY))
+                            }
                             val mid = track.centerY().toInt()
                             val radius = (track.height() * 0.23f).roundToInt().coerceAtLeast(1)
                             for (x in container.width / 12 until container.width * 11 / 12) {
@@ -219,25 +222,13 @@ class WidgetGoldSilkTest {
                             }
                         }
                         assertTrue("Gold grains must brighten in separate parts of the fill", glitter.size >= 2)
-                        val x = container.width / 2
-                        fun haloStrength(frame: Bitmap): Int = (1 until track.top.toInt()).sumOf { y ->
-                            Color.alpha(frame.getPixel(x, y))
-                        }
-                        val restingGlow = haloStrength(first)
-                        val brightGlow = haloStrength(bright)
-                        seek(animated, 5560)
-                        assertEquals("The outer glow must fade back to its initial brightness",
-                            restingGlow.toDouble(), haloStrength(draw(container)).toDouble(), 10.0)
-                        seek(animated, 8300)
-                        assertTrue("The next breath must brighten the halo again: rest=$restingGlow peak=$brightGlow",
-                            haloStrength(draw(container)) >= restingGlow + (brightGlow - restingGlow) / 2)
-                        val upper = (0 until container.width).maxOf { Color.alpha(bright.getPixel(it, 0)) }
-                        val lower = (0 until container.width).maxOf { Color.alpha(bright.getPixel(it, bright.height - 1)) }
-                        assertTrue("Glow reaches edge: $style $size width=$width alpha=$upper/$lower", maxOf(upper, lower) <= 18)
+                        val upper = (0 until container.width).maxOf { Color.alpha(first.getPixel(it, 0)) }
+                        val lower = (0 until container.width).maxOf { Color.alpha(first.getPixel(it, first.height - 1)) }
+                        assertTrue("Glow reaches edge: $style $size width=$width alpha=$upper/$lower", maxOf(upper, lower) <= 24)
                         seek(animated, 0)
                     }
                     remote(context, style, size, single, 0.0, null).reapply(context, view)
-                    assertFalse("Detached halo must stop", animated.isRunning)
+                    assertFalse("Detached grains must stop", animated.isRunning)
                     host.removeView(view)
                 }
             }
