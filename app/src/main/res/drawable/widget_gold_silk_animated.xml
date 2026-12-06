@@ -4,53 +4,50 @@
     <aapt:attr name="android:drawable">
         <vector android:width="140dp" android:height="13dp"
             android:viewportWidth="1000" android:viewportHeight="100">
-            <!-- Diffuse shapes deform in place, rather than moving a strip around the bar. -->
-            <path android:name="upper_mist" android:fillAlpha="0.72"
-                android:pathData="M35,26 C95,29 128,16 195,17 C263,18 296,5 375,8 C445,11 465,23 542,19 C620,15 661,8 730,15 C805,23 858,16 965,25 C888,34 823,31 747,28 C666,25 624,36 550,35 C476,34 428,27 365,27 C296,27 250,37 190,33 C126,28 82,35 35,26 Z">
+            <!-- The stationary blur has a stretchable middle and two soft
+                 radial ends. Matching their stops keeps the joins invisible. -->
+            <path android:name="bloom_middle" android:fillAlpha="0.16"
+                android:pathData="M39,0 H961 V96 H39 Z">
                 <aapt:attr name="android:fillColor">
-                    <gradient android:startX="0" android:startY="30" android:endX="0" android:endY="2"
-                        android:type="linear" android:tileMode="clamp">
-                        <item android:offset="0" android:color="#00FFC451" />
-                        <item android:offset="0.34" android:color="#EFFFBE3E" />
-                        <item android:offset="0.75" android:color="#75FFB234" />
-                        <item android:offset="1" android:color="#00FFC451" />
+                    <gradient android:startX="0" android:endX="0" android:startY="0" android:endY="96"
+                        android:type="linear">
+                        <item android:offset="0" android:color="@color/widget_gold_bloom_clear" />
+                        <item android:offset="0.11" android:color="@color/widget_gold_bloom_haze" />
+                        <item android:offset="0.25" android:color="@color/widget_gold_bloom_peak" />
+                        <item android:offset="0.40" android:color="@color/widget_gold_bloom_clear" />
+                        <item android:offset="0.60" android:color="@color/widget_gold_bloom_clear" />
+                        <item android:offset="0.75" android:color="@color/widget_gold_bloom_peak" />
+                        <item android:offset="0.89" android:color="@color/widget_gold_bloom_haze" />
+                        <item android:offset="1" android:color="@color/widget_gold_bloom_clear" />
                     </gradient>
                 </aapt:attr>
             </path>
-            <path android:name="lower_mist" android:fillAlpha="0.72"
-                android:pathData="M50,71 C114,70 147,63 213,65 C279,68 327,76 389,73 C458,70 490,62 555,64 C619,66 654,76 726,75 C789,74 835,62 950,73 C862,78 804,90 734,88 C665,86 622,77 554,79 C491,81 457,93 389,91 C323,89 285,81 213,82 C144,83 99,78 50,71 Z">
-                <aapt:attr name="android:fillColor">
-                    <gradient android:startX="0" android:startY="65" android:endX="0" android:endY="97"
-                        android:type="linear" android:tileMode="clamp">
-                        <item android:offset="0" android:color="#00FFC451" />
-                        <item android:offset="0.34" android:color="#DAFFB32D" />
-                        <item android:offset="0.75" android:color="#68FF9F22" />
-                        <item android:offset="1" android:color="#00FFC451" />
-                    </gradient>
-                </aapt:attr>
-            </path>
-            <group android:name="front_curl_flow" android:translateX="-155">
-                <path android:name="front_curl" android:fillAlpha="0" android:pathData="M220,26 C283,29 312,6 380,7 C452,8 483,23 549,21 C603,19 644,9 704,14 C650,26 601,31 543,31 C477,31 422,19 371,21 C320,24 273,35 220,26 Z">
+            <group android:translateX="39" android:scaleX="0.8125">
+                <path android:name="bloom_left" android:fillAlpha="0.16"
+                    android:pathData="M0,0 H-48 V96 H0 Z">
                     <aapt:attr name="android:fillColor">
-                        <gradient android:startX="0" android:startY="28" android:endX="0" android:endY="2"
-                            android:type="linear">
-                            <item android:offset="0" android:color="#00FFC451" />
-                            <item android:offset="0.35" android:color="#FFFFD367" />
-                            <item android:offset="0.73" android:color="#81FFAA24" />
-                            <item android:offset="1" android:color="#00FFC451" />
+                        <gradient android:centerX="0" android:centerY="48" android:gradientRadius="48"
+                            android:type="radial">
+                        <item android:offset="0" android:color="@color/widget_gold_bloom_clear" />
+                        <item android:offset="0.20" android:color="@color/widget_gold_bloom_clear" />
+                        <item android:offset="0.50" android:color="@color/widget_gold_bloom_peak" />
+                        <item android:offset="0.78" android:color="@color/widget_gold_bloom_haze" />
+                        <item android:offset="1" android:color="@color/widget_gold_bloom_clear" />
                         </gradient>
                     </aapt:attr>
                 </path>
             </group>
-            <group android:name="rear_curl_flow" android:translateX="-94">
-                <path android:name="rear_curl" android:fillAlpha="0" android:pathData="M245,73 C294,71 332,87 395,87 C464,87 488,73 551,73 C613,73 672,85 723,79 C668,91 613,92 550,88 C493,84 458,96 395,96 C329,96 293,78 245,73 Z">
+            <group android:translateX="961" android:scaleX="0.8125">
+                <path android:name="bloom_right" android:fillAlpha="0.16"
+                    android:pathData="M0,0 H48 V96 H0 Z">
                     <aapt:attr name="android:fillColor">
-                        <gradient android:startX="0" android:startY="67" android:endX="0" android:endY="97"
-                            android:type="linear">
-                            <item android:offset="0" android:color="#00FFC451" />
-                            <item android:offset="0.35" android:color="#EFFFBE47" />
-                            <item android:offset="0.73" android:color="#74FF9D18" />
-                            <item android:offset="1" android:color="#00FFC451" />
+                        <gradient android:centerX="0" android:centerY="48" android:gradientRadius="48"
+                            android:type="radial">
+                        <item android:offset="0" android:color="@color/widget_gold_bloom_clear" />
+                        <item android:offset="0.20" android:color="@color/widget_gold_bloom_clear" />
+                        <item android:offset="0.50" android:color="@color/widget_gold_bloom_peak" />
+                        <item android:offset="0.78" android:color="@color/widget_gold_bloom_haze" />
+                        <item android:offset="1" android:color="@color/widget_gold_bloom_clear" />
                         </gradient>
                     </aapt:attr>
                 </path>
@@ -80,88 +77,9 @@
                 android:fillAlpha="0.10" android:pathData="M919.1,44 a3.9,3 0 1,0 7.8,0 a3.9,3 0 1,0 -7.8,0 z" />
         </vector>
     </aapt:attr>
-    <target android:name="upper_mist">
-        <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
-                    android:valueFrom="M35,26 C95,29 128,16 195,17 C263,18 296,5 375,8 C445,11 465,23 542,19 C620,15 661,8 730,15 C805,23 858,16 965,25 C888,34 823,31 747,28 C666,25 624,36 550,35 C476,34 428,27 365,27 C296,27 250,37 190,33 C126,28 82,35 35,26 Z"
-                    android:valueTo="M35,26 C102,19 130,22 202,23 C274,24 315,14 379,13 C449,12 481,5 552,9 C621,13 657,26 731,22 C805,18 870,12 965,25 C884,35 825,30 749,30 C669,31 623,29 551,28 C479,27 437,37 369,34 C303,32 253,32 194,34 C130,35 80,32 35,26 Z"
-                    android:duration="6600" android:repeatCount="infinite" android:repeatMode="reverse"
-                    android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
-                <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.72" android:valueTo="0.94"
-                    android:valueType="floatType" android:duration="6600" android:repeatCount="infinite"
-                    android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
-            </set>
-        </aapt:attr>
-    </target>
-    <target android:name="lower_mist">
-        <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
-                    android:valueFrom="M50,71 C114,70 147,63 213,65 C279,68 327,76 389,73 C458,70 490,62 555,64 C619,66 654,76 726,75 C789,74 835,62 950,73 C862,78 804,90 734,88 C665,86 622,77 554,79 C491,81 457,93 389,91 C323,89 285,81 213,82 C144,83 99,78 50,71 Z"
-                    android:valueTo="M50,71 C119,70 153,75 215,74 C281,73 321,62 388,64 C456,66 489,76 553,74 C620,72 658,63 729,66 C793,69 852,78 950,73 C874,83 810,85 733,83 C664,81 623,91 554,91 C488,91 456,81 388,80 C321,80 279,89 211,86 C144,83 98,77 50,71 Z"
-                    android:duration="9200" android:repeatCount="infinite" android:repeatMode="reverse"
-                    android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
-                <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.72" android:valueTo="0.94"
-                    android:valueType="floatType" android:duration="9200" android:repeatCount="infinite"
-                    android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_decelerate_interpolator" />
-            </set>
-        </aapt:attr>
-    </target>
-    <target android:name="front_curl_flow">
-        <aapt:attr name="android:animation">
-            <objectAnimator android:propertyName="translateX" android:valueFrom="-155" android:valueTo="150"
-                android:valueType="floatType" android:duration="5350" android:startOffset="0"
-                android:repeatCount="infinite" android:interpolator="@android:anim/linear_interpolator" />
-        </aapt:attr>
-    </target>
-    <target android:name="front_curl">
-        <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
-                    android:valueFrom="M220,26 C283,29 312,6 380,7 C452,8 483,23 549,21 C603,19 644,9 704,14 C650,26 601,31 543,31 C477,31 422,19 371,21 C320,24 273,35 220,26 Z" android:valueTo="M205,26 C269,23 313,14 376,14 C446,14 479,4 550,6 C610,8 656,25 720,24 C661,35 607,27 549,25 C487,23 426,31 369,29 C309,27 253,35 205,26 Z"
-                    android:duration="5350" android:startOffset="0" android:repeatCount="infinite"
-                    android:interpolator="@android:anim/linear_interpolator" />
-                <objectAnimator android:duration="5350" android:startOffset="0" android:repeatCount="infinite"
-                    android:interpolator="@android:anim/accelerate_decelerate_interpolator">
-                    <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
-                        <keyframe android:fraction="0" android:value="0" />
-                        <keyframe android:fraction="0.25" android:value="0.69" />
-                        <keyframe android:fraction="0.53" android:value="0.94" />
-                        <keyframe android:fraction="0.77" android:value="0.52" />
-                        <keyframe android:fraction="1" android:value="0" />
-                    </propertyValuesHolder>
-                </objectAnimator>
-            </set>
-        </aapt:attr>
-    </target>
-    <target android:name="rear_curl_flow">
-        <aapt:attr name="android:animation">
-            <objectAnimator android:propertyName="translateX" android:valueFrom="-94" android:valueTo="181"
-                android:valueType="floatType" android:duration="6870" android:startOffset="1670"
-                android:repeatCount="infinite" android:interpolator="@android:anim/linear_interpolator" />
-        </aapt:attr>
-    </target>
-    <target android:name="rear_curl">
-        <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator android:propertyName="pathData" android:valueType="pathType"
-                    android:valueFrom="M245,73 C294,71 332,87 395,87 C464,87 488,73 551,73 C613,73 672,85 723,79 C668,91 613,92 550,88 C493,84 458,96 395,96 C329,96 293,78 245,73 Z" android:valueTo="M235,73 C285,82 335,72 396,75 C463,78 498,89 554,88 C612,87 665,74 729,77 C674,83 621,96 553,96 C490,96 456,88 391,88 C331,88 279,87 235,73 Z"
-                    android:duration="6870" android:startOffset="1670" android:repeatCount="infinite"
-                    android:interpolator="@android:anim/linear_interpolator" />
-                <objectAnimator android:duration="6870" android:startOffset="1670" android:repeatCount="infinite"
-                    android:interpolator="@android:anim/accelerate_decelerate_interpolator">
-                    <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
-                        <keyframe android:fraction="0" android:value="0" />
-                        <keyframe android:fraction="0.25" android:value="0.69" />
-                        <keyframe android:fraction="0.53" android:value="0.94" />
-                        <keyframe android:fraction="0.77" android:value="0.52" />
-                        <keyframe android:fraction="1" android:value="0" />
-                    </propertyValuesHolder>
-                </objectAnimator>
-            </set>
-        </aapt:attr>
-    </target>
+    <target android:name="bloom_middle" android:animation="@animator/widget_gold_breathe" />
+    <target android:name="bloom_left" android:animation="@animator/widget_gold_breathe" />
+    <target android:name="bloom_right" android:animation="@animator/widget_gold_breathe" />
     <!-- Unequal periods and phases let each gold grain flicker independently. -->
     <target android:name="gold_grain_1">
         <aapt:attr name="android:animation">

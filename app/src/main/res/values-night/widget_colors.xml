@@ -21,4 +21,7 @@
     <color name="widget_track">#304A42</color>
     <color name="widget_divider">#344047</color>
     <color name="widget_watermark">#12FFFFFF</color>
+    <color name="widget_gold_bloom_peak">#C9FFBC38</color>
+    <color name="widget_gold_bloom_haze">#3CFFA92A</color>
+    <color name="widget_gold_bloom_clear">#00FFA92A</color>
 </resources>
