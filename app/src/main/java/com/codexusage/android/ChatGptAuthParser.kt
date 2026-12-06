@@ -10,11 +10,42 @@ import java.util.Base64
 const val CHATGPT_AUTH_PATH = "/data/user/0/com.openai.chatgpt/shared_prefs/com.auth0.authentication.storage.xml"
 private const val CHATGPT_AUTH_SUFFIX = "/shared_prefs/com.auth0.authentication.storage.xml"
 
+internal data class ChatGptWorkspace(val id: String, val plan: String?) {
+    val label: String get() = listOfNotNull(plan, id).joinToString(" · ")
+}
+
+// This is a local choice, not a credential. Tie it to the logged-in user as well as the workspace.
+internal data class WorkspaceSelection(val userId: String, val workspaceId: String)
+
+internal class ChatGptLogin(
+    val userId: String,
+    private val accessToken: String,
+    val workspaces: List<ChatGptWorkspace>
+) {
+    fun credentials(selection: WorkspaceSelection? = null): Credentials {
+        val id = if (selection != null) {
+            if (userId != selection.userId || workspaces.none { it.id == selection.workspaceId })
+                throw UserError("已选工作区不在 ChatGPT 当前登录中，请重新选择工作区")
+            selection.workspaceId
+        } else {
+            workspaces.singleOrNull()?.id ?: throw UserError(
+                if (workspaces.isEmpty()) "ChatGPT access token 缺少有效账号"
+                else "ChatGPT 有多个工作区，请在本应用中选择要查询的工作区"
+            )
+        }
+        return Credentials(accessToken, id)
+    }
+}
+
 object ChatGptAuthParser {
     fun sessionPath(authPath: String): String? = authPath.takeIf { it.endsWith(CHATGPT_AUTH_SUFFIX) }
         ?.removeSuffix(CHATGPT_AUTH_SUFFIX)?.plus("/files/datastore/global_session.json")
 
     fun parse(authBytes: ByteArray, sessionBytes: ByteArray, nowMillis: Long = System.currentTimeMillis()): Credentials {
+        return inspect(authBytes, sessionBytes, nowMillis).credentials()
+    }
+
+    internal fun inspect(authBytes: ByteArray, sessionBytes: ByteArray, nowMillis: Long = System.currentTimeMillis()): ChatGptLogin {
         if (authBytes.size > AUTH_MAX_BYTES || sessionBytes.size > AUTH_MAX_BYTES) throw UserError("凭据文件过大")
         try {
             val session = JSONObject(sessionBytes.toString(Charsets.UTF_8)).getJSONObject("d")
@@ -30,22 +61,20 @@ object ChatGptAuthParser {
             if (expiresAt <= nowMillis) throw UserError("ChatGPT 凭据已过期，请打开 ChatGPT 更新登录后刷新")
             val accessToken = entries[prefix + "com.auth0.access_token"]
                 ?: throw UserError("ChatGPT 当前会话没有 access token，请打开 ChatGPT 更新登录")
-            val parts = accessToken.split('.')
-            if (parts.size != 3) throw UserError("ChatGPT access token 格式无法识别")
-            // Decode only to identify the token's account; the server validates the JWT.
-            val payload = JSONObject(String(Base64.getUrlDecoder().decode(parts[1]), Charsets.UTF_8))
+            val payload = decodePayload(accessToken)
             val authClaims = payload.getJSONObject("https://api.openai.com/auth")
-            // Recent ChatGPT builds moved chatgpt_account_id out of the session token and into
-            // the workspace token stored beside it. Keep accepting the older session token.
-            val accountId = authClaims.opt("chatgpt_account_id") as? String
-                ?: workspaceAccountId(entries[prefix + "workspace_tokens"])
-                ?: throw UserError("ChatGPT access token 缺少有效账号")
-            val tokenExpiry = payload.getLong("exp")
-            if (tokenExpiry <= nowMillis / 1000) throw UserError("ChatGPT 凭据已过期，请打开 ChatGPT 更新登录后刷新")
-            // Reuse header validation; never return refresh tokens, ID tokens or key aliases.
-            val normalized = JSONObject().put("tokens", JSONObject()
-                .put("access_token", accessToken).put("account_id", accountId))
-            return AuthParser.parse(normalized.toString().toByteArray(Charsets.UTF_8))
+            if (payload.getLong("exp") <= nowMillis / 1000)
+                throw UserError("ChatGPT 凭据已过期，请打开 ChatGPT 更新登录后刷新")
+            // Keep the existing session bearer. Workspace tokens supply metadata only.
+            // Decode claims to select the header; the server still validates the credential.
+            if (!validHeader(accessToken)) throw UserError("ChatGPT access token 格式无法识别")
+            val rawTokenAccount = authClaims.opt("chatgpt_account_id") as? String
+            if (rawTokenAccount != null && !validHeader(rawTokenAccount))
+                throw UserError("ChatGPT access token 缺少有效账号")
+            // An older session token that names an account is not reusable for other accounts.
+            val workspaces = if (rawTokenAccount != null) listOfNotNull(workspace(authClaims))
+                else workspaceAccounts(entries[prefix + "workspace_tokens"]).values.sortedBy { it.id }
+            return ChatGptLogin(userId, accessToken, workspaces)
         } catch (error: UserError) { throw error }
         catch (_: Exception) { throw UserError("无法解析 ChatGPT 当前登录，请打开 ChatGPT 更新登录或改用 auth.json") }
     }
@@ -76,20 +105,35 @@ object ChatGptAuthParser {
         return entries
     }
 
-    private fun workspaceAccountId(value: String?): String? {
-        val tokenEntries = value?.let { JSONObject(it).optJSONObject("tokens") } ?: return null
-        val accounts = mutableSetOf<String>()
+    private fun validHeader(value: String): Boolean =
+        value.isNotBlank() && value.all { it.code in 32..126 }
+
+    private fun decodePayload(token: String): JSONObject {
+        val parts = token.split('.')
+        if (parts.size != 3) throw UserError("ChatGPT access token 格式无法识别")
+        return JSONObject(String(Base64.getUrlDecoder().decode(parts[1]), Charsets.UTF_8))
+    }
+
+    private fun workspace(claims: JSONObject): ChatGptWorkspace? {
+        val id = (claims.opt("chatgpt_account_id") as? String)
+            ?.takeIf(::validHeader) ?: return null
+        val plan = (claims.opt("chatgpt_plan_type") as? String)
+            ?.takeIf { it.matches(Regex("[a-zA-Z0-9_-]{1,32}")) }
+        return ChatGptWorkspace(id, plan)
+    }
+
+    private fun workspaceAccounts(value: String?): Map<String, ChatGptWorkspace> {
+        val tokenEntries = try { value?.let { JSONObject(it).optJSONObject("tokens") } }
+            catch (_: Exception) { null } ?: return emptyMap()
+        val accounts = mutableMapOf<String, ChatGptWorkspace>()
         val names = tokenEntries.keys()
         while (names.hasNext()) {
             val token = tokenEntries.optJSONObject(names.next())?.opt("value") as? String ?: continue
-            val parts = token.split('.')
-            if (parts.size != 3) continue
-            val payload = JSONObject(String(Base64.getUrlDecoder().decode(parts[1]), Charsets.UTF_8))
-            val account = payload.optJSONObject("https://api.openai.com/auth")
-                ?.opt("chatgpt_account_id") as? String ?: continue
-            if (account.isNotBlank()) accounts += account
+            val candidate = try {
+                workspace(decodePayload(token).getJSONObject("https://api.openai.com/auth"))
+            } catch (_: Exception) { null } ?: continue
+            if (accounts[candidate.id]?.plan == null) accounts[candidate.id] = candidate
         }
-        if (accounts.size > 1) throw UserError("ChatGPT 存在多个工作区，暂时无法确定当前账号")
-        return accounts.singleOrNull()
+        return accounts
     }
 }

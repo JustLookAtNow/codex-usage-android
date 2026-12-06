@@ -69,10 +69,53 @@ class ChatGptAuthParserTest {
         assertEquals("workspace-account", credentials.accountId)
     }
 
-    @Test fun rejectsAmbiguousWorkspaceAccounts() {
+    @Test fun requiresAnExplicitChoiceWhenMultipleWorkspacesHaveNoSessionAccount() {
         val tokens = workspaceTokens("first-account", "second-account")
         val bytes = xml(jwt(null), extra = """<string name="${prefix}workspace_tokens">$tokens</string>""")
         assertTrue(assertThrows(UserError::class.java) { parse(bytes) }.message!!.contains("多个工作区"))
+        val login = ChatGptAuthParser.inspect(bytes, session, now)
+        assertEquals(listOf("first-account", "second-account"), login.workspaces.map { it.id })
+        val selected = login.credentials(WorkspaceSelection("active-user", "second-account"))
+        assertEquals("second-account", selected.accountId)
+        assertEquals(jwt(null), selected.accessToken)
+    }
+
+    @Test fun pinnedWorkspaceSurvivesTokenRefreshButNeverFallsBackToAnotherWorkspaceOrUser() {
+        val choice = WorkspaceSelection("active-user", "second-account")
+        val first = """<string name="${prefix}workspace_tokens">${workspaceTokens("first-account", "second-account")}</string>"""
+        val second = """<string name="${prefix}workspace_tokens">${workspaceTokens("other-account", "second-account")}</string>"""
+        assertEquals("second-account", ChatGptAuthParser.inspect(xml(jwt(null), extra = first), session, now)
+            .credentials(choice).accountId)
+        val renewedBearer = jwt(null, now / 1000 + 8000)
+        val renewed = ChatGptAuthParser.inspect(xml(renewedBearer, extra = second), session, now)
+        assertThrows(UserError::class.java) { renewed.credentials() }
+        assertEquals("second-account", renewed.credentials(choice).accountId)
+        assertEquals(renewedBearer, renewed.credentials(choice).accessToken)
+        assertThrows(UserError::class.java) {
+            val remaining = """<string name="${prefix}workspace_tokens">${workspaceTokens("other-account")}</string>"""
+            ChatGptAuthParser.inspect(xml(renewedBearer, extra = remaining), session, now).credentials(choice)
+        }
+        assertThrows(UserError::class.java) {
+            renewed.credentials(choice.copy(userId = "other-user"))
+        }
+    }
+
+    @Test fun olderAccountScopedBearerCannotSelectAnUnrelatedCachedWorkspace() {
+        val extra = """<string name="${prefix}workspace_tokens">${workspaceTokens("other-account")}</string>"""
+        val login = ChatGptAuthParser.inspect(xml(jwt(), extra = extra), session, now)
+        assertEquals(listOf("active-account"), login.workspaces.map { it.id })
+        assertThrows(UserError::class.java) {
+            login.credentials(WorkspaceSelection("active-user", "other-account"))
+        }
+    }
+
+    @Test fun ignoresInvalidWorkspaceEntriesAndDeduplicatesValidIds() {
+        val cached = JSONObject(workspaceTokens("valid-account", "valid-account", "bad\r\nheader"))
+        cached.getJSONObject("tokens").put("bad-entry", JSONObject().put("value", "a.invalid-base64.c"))
+        val bytes = xml(jwt(null), extra = """<string name="${prefix}workspace_tokens">$cached</string>""")
+        val login = ChatGptAuthParser.inspect(bytes, session, now)
+        assertEquals(listOf("valid-account"), login.workspaces.map { it.id })
+        assertEquals("valid-account", login.credentials().accountId)
     }
 
     @Test fun loggedOutOrMissingActiveSessionNeverFallsBackToOtherTokens() {
