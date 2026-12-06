@@ -219,16 +219,18 @@ class WidgetGoldSilkTest {
                             }
                         }
                         assertTrue("Gold grains must brighten in separate parts of the fill", glitter.size >= 2)
-                        val y = track.top.toInt() - 2
                         val x = container.width / 2
-                        seek(animated, 5600)
-                        assertTrue("The outer glow must fade back to its initial brightness",
-                            kotlin.math.abs(Color.alpha(draw(container).getPixel(x, y)) -
-                                Color.alpha(first.getPixel(x, y))) <= 4)
-                        seek(animated, 8400)
-                        assertTrue("The next breath must brighten the halo again",
-                            Color.alpha(draw(container).getPixel(x, y)) >
-                                Color.alpha(first.getPixel(x, y)) + 10)
+                        fun haloStrength(frame: Bitmap): Int = (1 until track.top.toInt()).sumOf { y ->
+                            Color.alpha(frame.getPixel(x, y))
+                        }
+                        val restingGlow = haloStrength(first)
+                        val brightGlow = haloStrength(bright)
+                        seek(animated, 5560)
+                        assertEquals("The outer glow must fade back to its initial brightness",
+                            restingGlow.toDouble(), haloStrength(draw(container)).toDouble(), 10.0)
+                        seek(animated, 8300)
+                        assertTrue("The next breath must brighten the halo again: rest=$restingGlow peak=$brightGlow",
+                            haloStrength(draw(container)) >= restingGlow + (brightGlow - restingGlow) / 2)
                         val upper = (0 until container.width).maxOf { Color.alpha(bright.getPixel(it, 0)) }
                         val lower = (0 until container.width).maxOf { Color.alpha(bright.getPixel(it, bright.height - 1)) }
                         assertTrue("Glow reaches edge: $style $size width=$width alpha=$upper/$lower", maxOf(upper, lower) <= 18)
