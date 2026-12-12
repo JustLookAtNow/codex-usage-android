@@ -10,7 +10,7 @@ import java.util.Base64
 const val CHATGPT_AUTH_PATH = "/data/user/0/com.openai.chatgpt/shared_prefs/com.auth0.authentication.storage.xml"
 private const val CHATGPT_AUTH_SUFFIX = "/shared_prefs/com.auth0.authentication.storage.xml"
 
-internal data class ChatGptWorkspace(val id: String, val plan: String?) {
+internal data class ChatGptWorkspace(val id: String, val plan: String?, val fromWorkspaceCache: Boolean = false) {
     val label: String get() = listOfNotNull(plan, id).joinToString(" · ")
 }
 
@@ -20,20 +20,25 @@ internal data class WorkspaceSelection(val userId: String, val workspaceId: Stri
 internal class ChatGptLogin(
     val userId: String,
     private val accessToken: String,
-    val workspaces: List<ChatGptWorkspace>
+    val workspaces: List<ChatGptWorkspace>,
+    private val workspaceTokens: Map<String, String>
 ) {
+    // Foreground selection and background refresh must resolve the same workspace.
     fun credentials(selection: WorkspaceSelection? = null): Credentials {
-        val id = if (selection != null) {
-            if (userId != selection.userId || workspaces.none { it.id == selection.workspaceId })
+        if (selection != null) {
+            val choice = workspaces.firstOrNull { it.id == selection.workspaceId }
+            if (userId != selection.userId || choice == null)
                 throw UserError("已选工作区不在 ChatGPT 当前登录中，请重新选择工作区")
-            selection.workspaceId
-        } else {
-            workspaces.singleOrNull()?.id ?: throw UserError(
-                if (workspaces.isEmpty()) "ChatGPT access token 缺少有效账号"
-                else "ChatGPT 有多个工作区，请在本应用中选择要查询的工作区"
-            )
+            val token = if (choice.fromWorkspaceCache) {
+                workspaceTokens[choice.id] ?: throw UserError("手机上没有找到所选工作区的凭据")
+            } else accessToken
+            return Credentials(token, choice.id, expectsTeamUsage = isTeamPlan(choice.plan))
         }
-        return Credentials(accessToken, id)
+        val account = workspaces.singleOrNull { !it.fromWorkspaceCache } ?: throw UserError(
+            if (workspaces.isEmpty()) "ChatGPT access token 缺少有效账号"
+            else "ChatGPT 有多个工作区，请在本应用中选择要查询的工作区"
+        )
+        return Credentials(accessToken, account.id, expectsTeamUsage = isTeamPlan(account.plan))
     }
 }
 
@@ -65,16 +70,20 @@ object ChatGptAuthParser {
             val authClaims = payload.getJSONObject("https://api.openai.com/auth")
             if (payload.getLong("exp") <= nowMillis / 1000)
                 throw UserError("ChatGPT 凭据已过期，请打开 ChatGPT 更新登录后刷新")
-            // Keep the existing session bearer. Workspace tokens supply metadata only.
-            // Decode claims to select the header; the server still validates the credential.
+            // The account claims select the credential and header. The server validates the token.
             if (!validHeader(accessToken)) throw UserError("ChatGPT access token 格式无法识别")
             val rawTokenAccount = authClaims.opt("chatgpt_account_id") as? String
             if (rawTokenAccount != null && !validHeader(rawTokenAccount))
                 throw UserError("ChatGPT access token 缺少有效账号")
-            // An older session token that names an account is not reusable for other accounts.
-            val workspaces = if (rawTokenAccount != null) listOfNotNull(workspace(authClaims))
-                else workspaceAccounts(entries[prefix + "workspace_tokens"]).values.sortedBy { it.id }
-            return ChatGptLogin(userId, accessToken, workspaces)
+            val cached = workspaceAccounts(entries[prefix + "workspace_tokens"])
+            val cachedWorkspaces = cached.values.map { it.workspace }
+            val primary = workspace(authClaims)
+            val workspaces = if (primary == null) cachedWorkspaces.sortedBy { it.id } else {
+                listOf(primary.copy(plan = primary.plan ?: cached[primary.id]?.workspace?.plan)) +
+                    cachedWorkspaces.filter { it.id != primary.id }.sortedBy { it.id }
+                        .map { it.copy(fromWorkspaceCache = true) }
+            }
+            return ChatGptLogin(userId, accessToken, workspaces, cached.mapValues { it.value.token })
         } catch (error: UserError) { throw error }
         catch (_: Exception) { throw UserError("无法解析 ChatGPT 当前登录，请打开 ChatGPT 更新登录或改用 auth.json") }
     }
@@ -122,17 +131,25 @@ object ChatGptAuthParser {
         return ChatGptWorkspace(id, plan)
     }
 
-    private fun workspaceAccounts(value: String?): Map<String, ChatGptWorkspace> {
+    private class CachedWorkspace(val workspace: ChatGptWorkspace, val token: String, val expiresAt: Long)
+
+    private fun workspaceAccounts(value: String?): Map<String, CachedWorkspace> {
         val tokenEntries = try { value?.let { JSONObject(it).optJSONObject("tokens") } }
             catch (_: Exception) { null } ?: return emptyMap()
-        val accounts = mutableMapOf<String, ChatGptWorkspace>()
+        val accounts = mutableMapOf<String, CachedWorkspace>()
         val names = tokenEntries.keys()
         while (names.hasNext()) {
             val token = tokenEntries.optJSONObject(names.next())?.opt("value") as? String ?: continue
-            val candidate = try {
-                workspace(decodePayload(token).getJSONObject("https://api.openai.com/auth"))
-            } catch (_: Exception) { null } ?: continue
-            if (accounts[candidate.id]?.plan == null) accounts[candidate.id] = candidate
+            if (!validHeader(token)) continue
+            val payload = try { decodePayload(token) } catch (_: Exception) { continue }
+            val claims = payload.optJSONObject("https://api.openai.com/auth") ?: continue
+            val candidate = workspace(claims) ?: continue
+            val previous = accounts[candidate.id]
+            val expiry = payload.optLong("exp", 0)
+            if (previous == null || expiry > previous.expiresAt ||
+                expiry == previous.expiresAt && previous.workspace.plan == null) {
+                accounts[candidate.id] = CachedWorkspace(candidate, token, expiry)
+            }
         }
         return accounts
     }

@@ -59,7 +59,7 @@ class RepositoryTest {
         assertEquals(cached, repository.body)
         assertEquals(updated, repository.updatedAt)
         assertEquals(3, repository.credits)
-        assertTrue(repository.error!!.contains("凭据已失效"))
+        assertTrue(repository.error!!.contains("HTTP 401"))
         assertTrue(connections.all { it.disconnected && !it.instanceFollowRedirects })
         assertEquals("Bearer test-token-2", connections.last().getRequestProperty("Authorization"))
     }

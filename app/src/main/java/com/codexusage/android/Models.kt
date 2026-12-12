@@ -12,7 +12,11 @@ const val RESPONSE_MAX_BYTES = 1024 * 1024
 class UserError(message: String) : Exception(message)
 
 // Deliberately no data-class toString(): credentials must never appear in logs.
-class Credentials(val accessToken: String, val accountId: String) {
+class Credentials(
+    val accessToken: String,
+    val accountId: String,
+    internal val expectsTeamUsage: Boolean = false
+) {
     // Display metadata only; the server still validates the token.
     val expiresAt: Long? get() = try {
         val parts = accessToken.split('.')
@@ -25,6 +29,10 @@ class Credentials(val accessToken: String, val accountId: String) {
 
     override fun toString() = "Credentials([redacted])"
 }
+
+private val teamPlans = setOf("team", "business", "self_serve_business_prolite", "self_serve_business_usage_based")
+
+internal fun isTeamPlan(plan: String?): Boolean = plan in teamPlans
 
 fun readBounded(input: InputStream, limit: Int): ByteArray {
     val output = java.io.ByteArrayOutputStream()

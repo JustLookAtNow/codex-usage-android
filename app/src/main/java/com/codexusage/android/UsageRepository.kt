@@ -114,7 +114,7 @@ class UsageRepository(
         prefs.edit().putString("display_account", account).save()
         val before = displayUsage()
         try {
-            val current = UsageParser.parse(request("usage", credentials))
+            val current = readWorkspaceUsage(credentials)
             val previous = usage()
             val editor = prefs.edit().putString("body", UsageParser.displayJson(current))
                 .putLong("updated_at", nowMillis()).remove("error")
@@ -151,6 +151,31 @@ class UsageRepository(
     private fun accountHash(credentials: Credentials): String =
         MessageDigest.getInstance("SHA-256").digest(credentials.accountId.toByteArray())
             .joinToString("") { "%02x".format(it) }
+
+    // Check the selected source before replacing preferences or clearing the displayed quota.
+    internal fun verifyWorkspace(credentials: Credentials) {
+        checkRootSelection(credentials)
+        readWorkspaceUsage(credentials)
+    }
+
+    private fun readWorkspaceUsage(credentials: Credentials): Usage {
+        val body = request("usage", credentials)
+        try {
+            val response = JSONObject(body)
+            for (key in listOf("account_id", "chatgpt_account_id")) {
+                if (response.has(key) && response.opt(key) != credentials.accountId)
+                    throw UserError("服务器返回的账号与所选工作区不符")
+            }
+            val usage = UsageParser.parse(body)
+            if (credentials.expectsTeamUsage && !isTeamPlan(usage.plan)) {
+                val plan = usage.plan?.takeIf { it.matches(Regex("[a-zA-Z0-9_-]{1,32}")) }
+                val detail = plan?.let { "服务器返回套餐 $it" } ?: "服务器未返回套餐"
+                throw UserError("$detail，无法确认 Team 工作区额度")
+            }
+            return usage
+        } catch (error: UserError) { throw error }
+        catch (_: Exception) { throw UserError("无法解析服务器返回的额度") }
+    }
 
     internal fun checkRootSelection(credentials: Credentials) {
         if (resetPending && prefs.getString("reset_account", null) != accountHash(credentials))
@@ -275,8 +300,8 @@ class UsageRepository(
             }
             when (val status = connection.responseCode) {
                 200 -> return connection.inputStream.use { readBounded(it, RESPONSE_MAX_BYTES) }.toString(Charsets.UTF_8)
-                401 -> throw UserError("凭据已失效：Root 模式请在来源应用更新登录，导入模式请重新导入")
-                403 -> throw UserError("访问受限（403），请检查网络或账号权限")
+                401 -> throw UserError("服务器未接受本次认证（HTTP 401），凭据可能已失效")
+                403 -> throw UserError("服务器拒绝访问（HTTP 403），请检查网络或账号权限")
                 429 -> {
                     val delay = retrySeconds(connection.getHeaderField("Retry-After"), Instant.now())
                     prefs.edit().putLong("retry_$endpoint", System.currentTimeMillis() + delay * 1000).save()

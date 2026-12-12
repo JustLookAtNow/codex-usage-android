@@ -100,12 +100,17 @@ class ChatGptAuthParserTest {
         }
     }
 
-    @Test fun olderAccountScopedBearerCannotSelectAnUnrelatedCachedWorkspace() {
-        val extra = """<string name="${prefix}workspace_tokens">${workspaceTokens("other-account")}</string>"""
-        val login = ChatGptAuthParser.inspect(xml(jwt(), extra = extra), session, now)
-        assertEquals(listOf("active-account"), login.workspaces.map { it.id })
+    @Test fun scopedSessionUsesTheSelectedWorkspacesOwnToken() {
+        val extra = """<string name="${prefix}workspace_tokens">${workspaceTokens("free", "team")}</string>"""
+        val login = ChatGptAuthParser.inspect(xml(jwt("free"), extra = extra), session, now)
+        assertEquals(listOf("free", "team"), login.workspaces.map { it.id })
+        assertEquals("free", login.credentials().accountId)
+        val selection = WorkspaceSelection("active-user", "team")
+        val team = login.credentials(selection)
+        assertEquals("team", team.accountId)
+        assertEquals(jwt("team"), team.accessToken)
         assertThrows(UserError::class.java) {
-            login.credentials(WorkspaceSelection("active-user", "other-account"))
+            login.credentials(selection.copy(userId = "other-user"))
         }
     }
 

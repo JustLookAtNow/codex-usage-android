@@ -507,15 +507,18 @@ class MainActivity : Activity() {
     }
 
     private fun saveRoot(path: String, selection: WorkspaceSelection? = null) {
-        task("正在验证 Root 凭据…") {
+        task(if (selection == null) "正在验证 Root 凭据…" else "正在查询工作区额度…") {
             synchronized(RepositoryLock) {
                 val repository = UsageRepository(this)
-                CredentialStore(this).selectRoot(path, selection, repository::checkRootSelection)
+                CredentialStore(this).selectRoot(path, selection) { credentials ->
+                    if (selection == null) repository.checkRootSelection(credentials)
+                    else repository.verifyWorkspace(credentials)
+                }
                 // The existing pending request, if any, belongs to this exact workspace.
                 if (!repository.resetPending) repository.clear()
                 configured()
             }
-            if (selection != null) "已选工作区，正在查询额度" else "已选择 Root 凭据，每次刷新会重新读取"
+            if (selection != null) "额度查询成功，已切换工作区" else "已选择 Root 凭据，每次刷新会重新读取"
         }
     }
 
