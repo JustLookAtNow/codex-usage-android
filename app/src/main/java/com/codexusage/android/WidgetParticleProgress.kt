@@ -15,9 +15,7 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
-import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 internal object WidgetParticleProgress {
     // Reserve the same glow space at every quota, so reaching 100% never moves text.
@@ -45,14 +43,10 @@ internal object WidgetParticleProgress {
     }
 
     fun trackBounds(height: Int, style: WidgetStyle, size: WidgetSize, singleWeekly: Boolean,
-        width: Int = 1000, full: Boolean = false): RectF {
+        width: Int = 1000): RectF {
         val metrics = metrics(size, singleWeekly)
-        val track = RectF(0f, metrics.top * height.toFloat() / metrics.height, width.toFloat(),
+        return RectF(0f, metrics.top * height.toFloat() / metrics.height, width.toFloat(),
             (metrics.top + metrics.bar) * height.toFloat() / metrics.height)
-        // Reserve horizontal bleed only for the full bar. Without this inset
-        // the bitmap crops the bloom right at each gold cap.
-        if (full) track.inset(minOf(track.height() * 0.76f, width * 0.10f), 0f)
-        return track
     }
 
     private fun fillPath(track: RectF, value: Double?): Path {
@@ -85,8 +79,7 @@ internal object WidgetParticleProgress {
     fun render(context: Context, value: Double?, color: Int, style: WidgetStyle, size: WidgetSize,
         singleWeekly: Boolean, widthDp: Float = 360f): Bitmap {
         val bitmap = bitmap(widthDp, size, singleWeekly)
-        val track = trackBounds(bitmap.height, style, size, singleWeekly, bitmap.width, full = value == 100.0)
-        if (value == 100.0) drawGoldAura(context, bitmap, track)
+        val track = trackBounds(bitmap.height, style, size, singleWeekly, bitmap.width)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = context.getColor(if (style == WidgetStyle.GLASS) R.color.widget_glass_track else R.color.widget_track)
@@ -118,7 +111,7 @@ internal object WidgetParticleProgress {
         // One static accent complements two drifting large flecks in wide bars;
         // the remaining smaller specks vary in position, size, and opacity.
         val wideParticles = size == WidgetSize.WIDE
-        for (index in 0 until if (value == 100.0) 0 else 20) {
+        for (index in 0 until 20) {
             val scatter = (index * 73 + 19) % 101
             val scaleX = bitmap.width / 1000f
             val x = (28f + index * 49f + if (wideParticles) (scatter % 23 - 11).toFloat() else 0f) * scaleX
@@ -135,54 +128,14 @@ internal object WidgetParticleProgress {
             paint.color = ColorUtils.setAlphaComponent(particleColor(context, value), alpha)
             canvas.drawOval(x - radiusX, y - radiusY, x + radiusX, y + radiusY, paint)
         }
-        if (value == 100.0) drawGoldRim(context, canvas, track, filled)
         canvas.restore()
         return bitmap
-    }
-
-    private fun drawGoldAura(context: Context, bitmap: Bitmap, track: RectF) {
-        // Sample the distance to the actual rounded capsule. The outer tail
-        // fills the reserved space, then reaches zero before adjacent text.
-        val tint = context.getColor(R.color.widget_gold_aura) and 0x00ffffff
-        val pixels = IntArray(bitmap.width * bitmap.height)
-        val radius = minOf(track.width(), track.height()) / 2f
-        val axisStart = track.left + radius
-        val axisEnd = track.right - radius
-        for (y in 0 until bitmap.height) {
-            val dy = abs(y + 0.5f - track.centerY())
-            val yReach = if (y < track.centerY()) track.top else bitmap.height - track.bottom
-            for (x in 0 until bitmap.width) {
-                val px = x + 0.5f
-                val dx = abs(px - px.coerceIn(axisStart, maxOf(axisStart, axisEnd)))
-                val distance = if (dx == 0f) dy else sqrt(dx * dx + dy * dy)
-                val xWeight = if (distance > 0f) dx / distance else 0f
-                val reach = (yReach + (track.left - yReach) * xWeight - 0.5f).coerceAtLeast(0.5f)
-                val t = ((distance - radius) / reach).coerceIn(0f, 1f)
-                val falloff = 1f - t * t
-                val alpha = (190f * falloff * falloff).roundToInt()
-                if (alpha > 0) pixels[y * bitmap.width + x] = (alpha shl 24) or tint
-            }
-        }
-        bitmap.setPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
     }
 
     private fun drawHalo(context: Context, canvas: Canvas, track: RectF, filled: Path, value: Double, color: Int) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = ColorUtils.setAlphaComponent(fillColor(context, value, color), 52)
             maskFilter = BlurMaskFilter(track.height() * 0.24f, BlurMaskFilter.Blur.NORMAL)
-        }
-        canvas.drawPath(filled, paint)
-    }
-
-    private fun drawGoldRim(context: Context, canvas: Canvas, track: RectF, filled: Path) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = track.height() * 0.16f
-            shader = LinearGradient(0f, track.top, 0f, track.bottom,
-                intArrayOf(ColorUtils.blendARGB(context.getColor(R.color.widget_gold_silk), Color.WHITE, 0.55f),
-                    ColorUtils.setAlphaComponent(context.getColor(R.color.widget_gold_silk), 35),
-                    ColorUtils.setAlphaComponent(context.getColor(R.color.widget_gold_silk), 180)),
-                floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         }
         canvas.drawPath(filled, paint)
     }
@@ -214,17 +167,16 @@ internal object WidgetParticleProgress {
         views.removeAllViews(particles)
         val animated = visible && value != null && value > 0.0
         val full = value == 100.0
+        val smoke = if (index == 0) R.id.widget_primary_smoke else R.id.widget_weekly_smoke
+        views.removeAllViews(smoke)
+        if (visible && full) views.addView(smoke, RemoteViews(context.packageName, R.layout.widget_gold_smoke))
         views.setViewVisibility(maskId, if (animated && !full) View.VISIBLE else View.GONE)
         if (animated) {
-            views.setViewLayoutHeight(particles, (if (full) metrics.height else metrics.bar).toFloat(), TypedValue.COMPLEX_UNIT_DIP)
-            views.setViewLayoutMargin(particles, RemoteViews.MARGIN_TOP, (if (full) 0 else metrics.top).toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+            views.setViewLayoutHeight(particles, metrics.bar.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+            views.setViewLayoutMargin(particles, RemoteViews.MARGIN_TOP, metrics.top.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             val animation = RemoteViews(context.packageName,
-                when {
-                    full -> R.layout.widget_gold_progress_particles
-                    size == WidgetSize.WIDE -> R.layout.widget_wide_progress_particles
-                    else -> R.layout.widget_progress_particles
-                })
-            if (!full) tintParticles(context, animation, R.id.widget_progress_particles, value!!)
+                if (size == WidgetSize.WIDE) R.layout.widget_wide_progress_particles else R.layout.widget_progress_particles)
+            tintParticles(context, animation, R.id.widget_progress_particles, value!!)
             views.addView(particles, animation)
             // This bitmap masks the unfilled track. It scales with the bar, so
             // particles stay inside the true quota at every launcher width.

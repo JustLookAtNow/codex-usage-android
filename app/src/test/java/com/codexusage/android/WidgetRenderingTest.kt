@@ -231,7 +231,7 @@ class WidgetRenderingTest {
                                 else assertEquals(track, pixels.getPixel((pixels.width * 0.1f).toInt(), pixels.height / 2))
                                 if (value == 100.0) {
                                     val goldTrack = WidgetParticleProgress.trackBounds(pixels.height,
-                                        WidgetStyle.STANDARD, size, false, pixels.width, full = true)
+                                        WidgetStyle.STANDARD, size, false, pixels.width)
                                     assertQuotaHue(fillColor, pixels.getPixel(
                                         (goldTrack.right - goldTrack.height() / 2).toInt(), pixels.height / 2))
                                 }

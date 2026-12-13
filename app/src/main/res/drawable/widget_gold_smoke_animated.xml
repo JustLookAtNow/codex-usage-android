@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/widget_gold_smoke">
+    <!-- Stagger the folds so they cross at different points of the 6.4 s loop. -->
+    <target android:name="veil">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                android:duration="3200" android:startOffset="0"
+                android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="M2,96 C69,-12 114,84 178,35 S267,55 318,2 C259,89 255,42 207,73 S82,62 2,96 Z"
+                android:valueTo="M2,96 C59,66 125,-7 199,34 S265,6 318,2 C253,64 266,101 185,70 S64,106 2,96 Z" />
+        </aapt:attr>
+    </target>
+    <target android:name="wisp">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                android:duration="3200" android:startOffset="1600"
+                android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="M4,95 C83,23 130,113 186,43 S274,74 316,6 C261,65 249,16 187,55 S88,41 4,95 Z"
+                android:valueTo="M4,95 C59,13 134,31 195,60 S248,9 316,6 C266,20 255,101 186,66 S74,56 4,95 Z" />
+        </aapt:attr>
+    </target>
+    <target android:name="thread">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                android:duration="3200" android:startOffset="800"
+                android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="M21,95 C96,32 145,107 210,46 S266,56 309,11 C263,64 273,-2 211,49 S111,42 21,95 Z"
+                android:valueTo="M21,95 C112,93 139,0 202,40 S281,27 309,11 C269,47 264,85 200,44 S121,103 21,95 Z" />
+        </aapt:attr>
+    </target>
+    <target android:name="drift0">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="3200" android:startOffset="0" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="translateX" android:valueFrom="0" android:valueTo="32" />
+                <propertyValuesHolder android:propertyName="translateY" android:valueFrom="0" android:valueTo="-16" />
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="dust0">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="0.85"
+                android:duration="1600" android:startOffset="0" android:repeatCount="infinite" android:repeatMode="reverse" />
+        </aapt:attr>
+    </target>
+    <target android:name="drift1">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="3200" android:startOffset="1600" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="translateX" android:valueFrom="0" android:valueTo="32" />
+                <propertyValuesHolder android:propertyName="translateY" android:valueFrom="0" android:valueTo="-16" />
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="dust1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="0.85"
+                android:duration="1600" android:startOffset="1600" android:repeatCount="infinite" android:repeatMode="reverse" />
+        </aapt:attr>
+    </target>
+    <target android:name="drift2">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="3200" android:startOffset="2400" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="translateX" android:valueFrom="0" android:valueTo="32" />
+                <propertyValuesHolder android:propertyName="translateY" android:valueFrom="0" android:valueTo="-16" />
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="dust2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="0.85"
+                android:duration="1600" android:startOffset="2400" android:repeatCount="infinite" android:repeatMode="reverse" />
+        </aapt:attr>
+    </target>
+    <target android:name="drift3">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="3200" android:startOffset="800" android:repeatCount="infinite"
+                android:interpolator="@android:anim/linear_interpolator">
+                <propertyValuesHolder android:propertyName="translateX" android:valueFrom="0" android:valueTo="32" />
+                <propertyValuesHolder android:propertyName="translateY" android:valueFrom="0" android:valueTo="-16" />
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="dust3">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="0.85"
+                android:duration="1600" android:startOffset="800" android:repeatCount="infinite" android:repeatMode="reverse" />
+        </aapt:attr>
+    </target>
+</animated-vector>

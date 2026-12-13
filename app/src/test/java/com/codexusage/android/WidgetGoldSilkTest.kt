@@ -1,6 +1,7 @@
 package com.codexusage.android
 
 import android.animation.AnimatorSet
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
@@ -79,9 +80,26 @@ class WidgetGoldSilkTest {
         }
     }
 
+    private fun smokeHost(view: View, index: Int): FrameLayout =
+        view.findViewById(if (index == 0) R.id.widget_primary_smoke else R.id.widget_weekly_smoke)
+
+    private fun prepareSmoke(host: FrameLayout): AnimatedVectorDrawable {
+        val bar = host.findViewById<ProgressBar>(R.id.widget_smoke_animation)
+        return (bar.indeterminateDrawable as AnimatedVectorDrawable).also {
+            ReflectionHelpers.callInstanceMethod<Any>(it, "forceAnimationOnUI")
+        }
+    }
+
     private fun seek(animated: AnimatedVectorDrawable, millis: Long) {
         val backend = ReflectionHelpers.getField<Any>(animated, "mAnimatorSet")
-        ReflectionHelpers.getField<AnimatorSet>(backend, "mSet").currentPlayTime = millis
+        val set = ReflectionHelpers.getField<AnimatorSet>(backend, "mSet")
+        // Robolectric caps infinite repeats at one. Seek each channel within
+        // its own period, preserving the start delay and reverse phase.
+        for (child in set.childAnimations) {
+            val animator = child as ValueAnimator
+            val period = animator.duration * (if (animator.repeatMode == ValueAnimator.REVERSE) 2 else 1)
+            animator.currentPlayTime = (millis - animator.startDelay).coerceAtLeast(0) % period
+        }
     }
 
     @Test fun circularCapsMatchTheActualLauncherBarAtEveryWidth() {
@@ -139,6 +157,7 @@ class WidgetGoldSilkTest {
                             if (value == 100.0) assertEquals(label, context.getColor(R.color.widget_quota_full), text.currentTextColor)
                             else assertNotEquals(label, context.getColor(R.color.widget_quota_full), text.currentTextColor)
                             if (size == WidgetSize.COMPACT) continue
+                            assertEquals(label, if (value == 100.0) 1 else 0, smokeHost(view, index).childCount)
                             val progressId = if (index == 0) R.id.widget_primary_progress_container else R.id.widget_weekly_progress_container
                             val progress = view.findViewById<View>(progressId)
                             val rect = Rect(progress.left, progress.top, progress.right, progress.bottom)
@@ -153,7 +172,7 @@ class WidgetGoldSilkTest {
                             } else {
                                 assertEquals(label, 1, particles.childCount)
                                 if (value == 100.0) {
-                                    assertEquals(label, progress.height, particles.height)
+                                    assertTrue(label, particles.height < progress.height)
                                     assertEquals(label, View.GONE, mask.visibility)
                                     assertNull(label, mask.drawable)
                                 } else {
@@ -174,68 +193,37 @@ class WidgetGoldSilkTest {
         }
     }
 
-    @Test fun fullHaloStaysStillWhileGoldGrainsTwinkle() {
+    @Test fun smokeMovesBehindTextAndStopsWhenQuotaDrops() {
         Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
-            for (night in listOf(false, true)) {
-                val context = themed(controller.get(), night)
-                val host = FrameLayout(context)
-                controller.get().setContentView(host)
-                for (style in WidgetStyle.entries) for (size in listOf(WidgetSize.WIDE, WidgetSize.LARGE)) for (single in listOf(false, true)) {
-                    val view = remote(context, style, size, single, 100.0, 100.0).apply(context, host)
-                    host.addView(view)
-                    val index = if (single) 1 else 0
-                    var animated = prepare(view, index)
-                    for (width in listOf(240, 360, 480)) {
-                        remote(context, style, size, single, 100.0, 100.0, width.toFloat()).reapply(context, view)
-                        animated = prepare(view, index)
-                        measure(context, view, width, size)
-                        val container = view.findViewById<View>(if (single) R.id.widget_weekly_progress_container else R.id.widget_primary_progress_container)
-                        val first = draw(container)
-                        assertTrue(animated.isRunning)
-                        val track = WidgetParticleProgress.trackBounds(
-                            container.height, style, size, single, container.width, full = true)
-                        val y = track.centerY().toInt()
-                        val caps = listOf((track.left - 1.5f).toInt(), (track.right + 1f).toInt())
-                            .map { it.coerceIn(0, container.width - 1) }
-                        for (x in caps) {
-                            assertTrue("Both end caps must have gold outside the fill: size=$size width=$width",
-                                Color.alpha(first.getPixel(x, y)) in 10..200)
-                        }
-                        val glowSamples = caps.map { x -> x to y } +
-                            listOf(container.width / 4, container.width / 2, container.width * 3 / 4)
-                                .flatMap { x -> listOf(x to track.top.toInt() - 2, x to track.bottom.toInt() + 2) }
-                        val glitter = mutableSetOf<Int>()
-                        for (time in listOf(490L, 725L, 1160L, 1800L, 3140L)) {
-                            seek(animated, time)
-                            val withGrains = draw(container)
-                            for ((x, sampleY) in glowSamples) {
-                                assertEquals("Only the grains should animate",
-                                    first.getPixel(x, sampleY), withGrains.getPixel(x, sampleY))
-                            }
-                            val mid = track.centerY().toInt()
-                            val radius = (track.height() * 0.23f).roundToInt().coerceAtLeast(1)
-                            for (x in container.width / 12 until container.width * 11 / 12) {
-                                if ((mid - radius..mid + radius).any { y ->
-                                    Color.blue(withGrains.getPixel(x, y)) -
-                                        Color.blue(first.getPixel(x, y)) > 14
-                                }) glitter += x * 10 / container.width
-                            }
-                        }
-                        assertTrue("Gold grains must brighten in separate parts of the fill", glitter.size >= 2)
-                        val upper = (0 until container.width).maxOf { Color.alpha(first.getPixel(it, 0)) }
-                        val lower = (0 until container.width).maxOf { Color.alpha(first.getPixel(it, first.height - 1)) }
-                        assertTrue("Glow reaches edge: $style $size width=$width alpha=$upper/$lower", maxOf(upper, lower) <= 24)
-                        seek(animated, 0)
-                    }
-                    remote(context, style, size, single, 0.0, null).reapply(context, view)
-                    assertFalse("Detached grains must stop", animated.isRunning)
-                    host.removeView(view)
+            val context = themed(controller.get(), true)
+            val host = FrameLayout(context)
+            controller.get().setContentView(host)
+            for (size in listOf(WidgetSize.WIDE, WidgetSize.LARGE)) for (single in listOf(false, true)) {
+                val view = remote(context, WidgetStyle.GLASS, size, single, 100.0, 100.0).apply(context, host)
+                host.addView(view)
+                val smoke = smokeHost(view, if (single) 1 else 0)
+                val animated = prepareSmoke(smoke)
+                for (width in listOf(240, 360, 480)) {
+                    measure(context, view, width, size)
+                    draw(view)
+                    assertTrue(animated.isRunning)
+                    // Allow the staggered starts to settle before comparing a complete cycle.
+                    seek(animated, 3200)
+                    val first = draw(smoke)
+                    assertFalse(first.sameAs(Bitmap.createBitmap(first.width, first.height, first.config!!)))
+                    seek(animated, 4800)
+                    assertFalse("Smoke should flow", first.sameAs(draw(smoke)))
+                    seek(animated, 9600)
+                    assertTrue("Smoke should loop seamlessly", first.sameAs(draw(smoke)))
                 }
+                remote(context, WidgetStyle.GLASS, size, single, 99.99, 99.99).reapply(context, view)
+                assertFalse("Detached smoke must stop", animated.isRunning)
+                host.removeView(view)
             }
         }
     }
 
-    @Test fun fullTextAndStaticHaloRemainVisibleInBothThemes() {
+    @Test fun fullTextHasContrastAndGoldFillsTrackWithoutHalo() {
         Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
             for (night in listOf(false, true)) {
                 val context = themed(controller.get(), night)
@@ -243,32 +231,12 @@ class WidgetGoldSilkTest {
                 assertTrue(ColorUtils.calculateContrast(full, context.getColor(R.color.widget_surface)) >= 4.5)
                 for (style in WidgetStyle.entries) for (size in listOf(WidgetSize.WIDE, WidgetSize.LARGE)) for (single in listOf(false, true)) {
                     val bitmap = UsageWidget.quotaProgress(context, 100.0, full, style, size, single)
-                    val track = WidgetParticleProgress.trackBounds(bitmap.height, style, size, single)
-                    val cap = WidgetParticleProgress.trackBounds(
-                        bitmap.height, style, size, single, bitmap.width, full = true)
-                    val midY = cap.centerY().toInt()
-                    val midX = cap.centerX().toInt()
-                    val samples = listOf(
-                        (cap.left * 0.50f).toInt() to midY,
-                        ((cap.right + bitmap.width) * 0.50f).toInt() to midY,
-                        midX to (cap.top * 0.50f).toInt(),
-                        midX to ((cap.bottom + bitmap.height) * 0.50f).toInt(),
-                    )
-                    for ((x, y) in samples) {
-                        assertTrue("Gold is visible halfway into the outer halo: $style $size night=$night ($x, $y)",
-                            Color.alpha(bitmap.getPixel(x, y)) >= 75)
+                    val track = WidgetParticleProgress.trackBounds(bitmap.height, style, size, single, bitmap.width)
+                    for (x in listOf(1, bitmap.width / 2, bitmap.width - 2)) {
+                        assertTrue(Color.alpha(bitmap.getPixel(x, track.centerY().toInt())) > 180)
+                        assertEquals(0, Color.alpha(bitmap.getPixel(x, track.top.toInt() - 2)))
+                        assertEquals(0, Color.alpha(bitmap.getPixel(x, track.bottom.toInt() + 2)))
                     }
-                    val ordinary = UsageWidget.quotaProgress(context, 99.99, full, style, size, single)
-                    var halo = 0
-                    var goldAlpha = 0L
-                    var ordinaryAlpha = 0L
-                    for (x in 20 until bitmap.width - 20) for (y in 1 until track.top.toInt()) {
-                        if (Color.alpha(bitmap.getPixel(x, y)) > 10) halo++
-                        goldAlpha += Color.alpha(bitmap.getPixel(x, y))
-                        ordinaryAlpha += Color.alpha(ordinary.getPixel(x, y))
-                    }
-                    assertTrue("Static full bar must include a halo: $style $size", halo > 100)
-                    assertTrue("Normal glow must be subtler than full gold", goldAlpha > ordinaryAlpha * 2)
                 }
             }
         }
@@ -298,11 +266,14 @@ class WidgetGoldSilkTest {
 
     @Test fun renderNativeLightDarkComparisonAndMotionFrames() {
         val output = File("build/reports/widget-gold-silk").apply { mkdirs() }
+        val frames = Bitmap.createBitmap(768, 1100, Bitmap.Config.ARGB_8888)
+        val timeline = Canvas(frames).apply { drawColor(Color.rgb(42, 49, 76)) }
+        val timestamp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 22f }
         val board = Bitmap.createBitmap(1504, 1000, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(board)
         canvas.drawColor(Color.rgb(226, 232, 240))
         val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(35, 49, 66); textSize = 24f }
-        canvas.drawText("A / GOLD HALO  -  NATIVE ANDROID RENDER", 24f, 36f, label)
+        canvas.drawText("GOLD SMOKE  -  NATIVE ANDROID RENDER", 24f, 36f, label)
         Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
             for (night in listOf(false, true)) {
                 val context = themed(controller.get(), night)
@@ -310,15 +281,16 @@ class WidgetGoldSilkTest {
                 controller.get().setContentView(host)
                 val x = if (night) 760 else 24
                 canvas.drawText(if (night) "DARK" else "LIGHT", x.toFloat(), 76f, label)
-                val cases = listOf(100.0 to 61.0, 61.0 to 100.0, 100.0 to 100.0)
+                val cases = listOf(100.0 to 87.0, 87.0 to 100.0, 100.0 to 100.0)
                 for (style in WidgetStyle.entries) for (size in listOf(WidgetSize.WIDE, WidgetSize.LARGE)) {
                     for ((case, quotas) in cases.withIndex()) {
                         val view = remote(context, style, size, false, quotas.first, quotas.second).apply(context, host)
                         host.addView(view)
                         measure(context, view, 360, size)
                         val animations = (0..1).map { prepare(view, it) }
+                        val smoke = (0..1).map { smokeHost(view, it) }.filter { it.childCount > 0 }.map { prepareSmoke(it) }
                         draw(view)
-                        animations.forEach { seek(it, 1200) }
+                        (animations + smoke).forEach { seek(it, 4800) }
                         val shot = draw(view)
                         shot.save(File(output, "$style-$size-night-$night-case-$case.png"))
                         if (style == WidgetStyle.GLASS && size == WidgetSize.WIDE) {
@@ -327,9 +299,16 @@ class WidgetGoldSilkTest {
                             val background = Paint().apply { color = Color.parseColor(if (night) "#182536" else "#D3E0F1") }
                             canvas.drawRect(x.toFloat(), y.toFloat(), x + 720f, y + 160f, background)
                             canvas.drawBitmap(shot, x.toFloat(), y.toFloat(), null)
-                            if (case == 2) repeat(20) { frame ->
-                                animations.forEach { seek(it, frame * 250L) }
-                                draw(view).save(File(output, "${if (night) "dark" else "light"}-frame-${frame.toString().padStart(2, '0')}.png"))
+                            if (case == 0) repeat(5) { frame ->
+                                val elapsed = frame * 1600L
+                                (animations + smoke).forEach { seek(it, 3200L + elapsed) }
+                                val snapshot = draw(view)
+                                snapshot.save(File(output, "${if (night) "dark" else "light"}-${elapsed}ms.png"))
+                                if (night) {
+                                    val top = frame * 220f
+                                    timeline.drawText("${elapsed / 1000f} s", 36f, top + 34f, timestamp)
+                                    timeline.drawBitmap(snapshot, 24f, top + 46f, null)
+                                }
                             }
                         }
                         host.removeView(view)
@@ -348,6 +327,7 @@ class WidgetGoldSilkTest {
                 }
             }
         }
+        frames.save(File(output, "keyframes.png"))
         board.save(File(output, "light-dark-comparison.png"))
     }
 

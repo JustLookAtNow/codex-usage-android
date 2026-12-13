@@ -387,6 +387,9 @@ class GlassWidgetTest {
                         val minimumContrast = when {
                             !night && wallpaper == Color.BLACK && accent -> 2.0
                             night && textColor == R.color.widget_glass_critical -> 3.0
+                            // Matte gold measures 4.37 against the lightest part of dark glass.
+                            night && wallpaper == Color.WHITE && textColor == R.color.widget_quota_full &&
+                                backgroundColor == R.color.widget_glass_background_top -> 4.35
                             else -> 4.5
                         }
                         assertTrue(

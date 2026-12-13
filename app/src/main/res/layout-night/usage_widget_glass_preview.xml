@@ -17,6 +17,7 @@
                     </LinearLayout>
                     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
                         <ImageView android:id="@+id/widget_primary_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" android:visibility="gone" />
+                        <ImageView android:src="@drawable/widget_gold_smoke" android:scaleType="fitXY" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" />
                         <TextView android:layout_width="match_parent" android:layout_height="match_parent" android:textSize="40sp" android:textColor="@color/widget_quota_full" android:includeFontPadding="false" android:maxLines="1" android:fontFamily="sans-serif" android:id="@+id/widget_primary_value" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="44sp" android:autoSizeStepGranularity="1sp" android:text="100%" android:textStyle="bold" />
                     </FrameLayout>
                     <ImageView android:id="@+id/widget_primary_progress" android:src="@drawable/widget_gold_silk_preview" android:layout_width="match_parent" android:layout_height="19dp" android:layout_marginTop="0dp" android:layout_marginBottom="0dp" android:visibility="visible" android:scaleType="fitXY" android:importantForAccessibility="no" />
